@@ -1,0 +1,189 @@
+{
+  "name": "Ten-line arithmetic checks",
+  "unit": "One Unicode scalar per literal source character; LF between lines; no trailing LF.",
+  "mapping": [
+    {
+      "source": "a",
+      "glyph": "α",
+      "palette_id": "K01",
+      "unicode": "U+03B1"
+    },
+    {
+      "source": "b",
+      "glyph": "β",
+      "palette_id": "K02",
+      "unicode": "U+03B2"
+    },
+    {
+      "source": "c",
+      "glyph": "γ",
+      "palette_id": "K03",
+      "unicode": "U+03B3"
+    },
+    {
+      "source": "d",
+      "glyph": "δ",
+      "palette_id": "K04",
+      "unicode": "U+03B4"
+    },
+    {
+      "source": "e",
+      "glyph": "ε",
+      "palette_id": "K05",
+      "unicode": "U+03B5"
+    },
+    {
+      "source": "f",
+      "glyph": "φ",
+      "palette_id": "K20",
+      "unicode": "U+03C6"
+    },
+    {
+      "source": "r",
+      "glyph": "λ",
+      "palette_id": "K11",
+      "unicode": "U+03BB"
+    },
+    {
+      "source": "s",
+      "glyph": "σ",
+      "palette_id": "K18",
+      "unicode": "U+03C3"
+    },
+    {
+      "source": "t",
+      "glyph": "τ",
+      "palette_id": "K19",
+      "unicode": "U+03C4"
+    },
+    {
+      "source": "1",
+      "glyph": "★",
+      "palette_id": "D01",
+      "unicode": "U+2605"
+    },
+    {
+      "source": "2",
+      "glyph": "☆",
+      "palette_id": "D02",
+      "unicode": "U+2606"
+    },
+    {
+      "source": "3",
+      "glyph": "✦",
+      "palette_id": "D03",
+      "unicode": "U+2726"
+    },
+    {
+      "source": "5",
+      "glyph": "✧",
+      "palette_id": "D04",
+      "unicode": "U+2727"
+    },
+    {
+      "source": "6",
+      "glyph": "✪",
+      "palette_id": "D06",
+      "unicode": "U+272A"
+    },
+    {
+      "source": "=",
+      "glyph": "►",
+      "palette_id": "C06",
+      "unicode": "U+25BA"
+    },
+    {
+      "source": "+",
+      "glyph": "⊕",
+      "palette_id": "E19",
+      "unicode": "U+2295"
+    },
+    {
+      "source": "-",
+      "glyph": "∓",
+      "palette_id": "E04",
+      "unicode": "U+2213"
+    },
+    {
+      "source": "*",
+      "glyph": "⊗",
+      "palette_id": "E20",
+      "unicode": "U+2297"
+    },
+    {
+      "source": " ",
+      "glyph": "□",
+      "palette_id": "B02",
+      "unicode": "U+25A1"
+    },
+    {
+      "source": "\n",
+      "glyph": "↩",
+      "palette_id": "A11",
+      "unicode": "U+21A9"
+    }
+  ],
+  "stages": [
+    {
+      "source": "a = 2",
+      "base_symbols": "α□►□☆",
+      "checks": []
+    },
+    {
+      "source": "a = 2\nb = 3\nc = a - a\nassert c == 5",
+      "base_symbols": "α□►□☆↩β□►□✦↩γ□►□α□∓□α↩ασσελτ□γ□►►□✧",
+      "checks": [
+        false
+      ]
+    },
+    {
+      "source": "a = 2\nb = 3\nc = a + a\nassert c == 5",
+      "base_symbols": "α□►□☆↩β□►□✦↩γ□►□α□⊕□α↩ασσελτ□γ□►►□✧",
+      "checks": [
+        false
+      ]
+    },
+    {
+      "source": "a = 2\nb = 3\nc = a + b\nassert c == 5",
+      "base_symbols": "α□►□☆↩β□►□✦↩γ□►□α□⊕□β↩ασσελτ□γ□►►□✧",
+      "checks": [
+        true
+      ]
+    },
+    {
+      "source": "a = 2\nb = 3\nc = a + b\nassert c == 5\nd = c + b\nassert d == 15",
+      "base_symbols": "α□►□☆↩β□►□✦↩γ□►□α□⊕□β↩ασσελτ□γ□►►□✧↩δ□►□γ□⊕□β↩ασσελτ□δ□►►□★✧",
+      "checks": [
+        true,
+        false
+      ]
+    },
+    {
+      "source": "a = 2\nb = 3\nc = a + b\nassert c == 5\nd = c * b\nassert d == 15",
+      "base_symbols": "α□►□☆↩β□►□✦↩γ□►□α□⊕□β↩ασσελτ□γ□►►□✧↩δ□►□γ□⊗□β↩ασσελτ□δ□►►□★✧",
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "source": "a = 2\nb = 3\nc = a + b\nassert c == 5\nd = c * b\nassert d == 15\ne = d - a\nassert e == 13",
+      "base_symbols": "α□►□☆↩β□►□✦↩γ□►□α□⊕□β↩ασσελτ□γ□►►□✧↩δ□►□γ□⊗□β↩ασσελτ□δ□►►□★✧↩ε□►□δ□∓□α↩ασσελτ□ε□►►□★✦",
+      "checks": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "source": "a = 2\nb = 3\nc = a + b\nassert c == 5\nd = c * b\nassert d == 15\ne = d - a\nassert e == 13\nf = e + b\nassert f == 16",
+      "base_symbols": "α□►□☆↩β□►□✦↩γ□►□α□⊕□β↩ασσελτ□γ□►►□✧↩δ□►□γ□⊗□β↩ασσελτ□δ□►►□★✧↩ε□►□δ□∓□α↩ασσελτ□ε□►►□★✦↩φ□►□ε□⊕□β↩ασσελτ□φ□►►□★✪",
+      "checks": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+[
+  {
+    "family": "Arrows",
+    "id": "A",
+    "glyphs": "←→↑↓↔↕↖↗↘↙↩↪↺↻⇐⇒⇑⇓⇔⇕"
+  },
+  {
+    "family": "Geometric shapes",
+    "id": "B",
+    "glyphs": "■□▣▤▥▦▧▨▩▪●○◉◎◌◍◐◑◒◓"
+  },
+  {
+    "family": "Triangles and diamonds",
+    "id": "C",
+    "glyphs": "▲△▴▵▶►▼▽▾▿◀◁◂◃◆◇◈◊◢◣"
+  },
+  {
+    "family": "Stars and ornaments",
+    "id": "D",
+    "glyphs": "★☆✦✧✩✪✫✬✭✮✯✰✱✲✳✴✵✶✷✸"
+  },
+  {
+    "family": "Mathematical operators",
+    "id": "E",
+    "glyphs": "±×÷∓∔∗∘∙√∛∞∝∑∏∫∂∇∆⊕⊗"
+  },
+  {
+    "family": "Logic and relations",
+    "id": "F",
+    "glyphs": "∀∃∄∅∈∉∋∌∧∨¬∩∪⊂⊃⊆⊇≠≈≡"
+  },
+  {
+    "family": "Box drawing",
+    "id": "G",
+    "glyphs": "─│┌┐└┘├┤┬┴┼═║╔╗╚╝╠╣╬"
+  },
+  {
+    "family": "Blocks",
+    "id": "H",
+    "glyphs": "▀▁▂▃▄▅▆▇█▉▊▋▌▍▎▏▐"
+  },
+  {
+    "family": "Music and games",
+    "id": "I",
+    "glyphs": "♩♪♫♬♭♮♯𝄞𝄢𝄐♔♕♖♗♘♙♚♛♜♞"
+  },
+  {
+    "family": "Sky and weather",
+    "id": "J",
+    "glyphs": "☀☁☂☃☄☉☊☋☌☍☽☾☿♀♂♃♄♅♆♇"
+  },
+  {
+    "family": "Greek lowercase",
+    "id": "K",
+    "glyphs": "αβγδεζηθικλμνξοπρστφ"
+  },
+  {
+    "family": "Cyrillic uppercase",
+    "id": "L",
+    "glyphs": "БГДЖЗИЙЛПУФЦЧШЩЪЫЬЮЯ"
+  },
+  {
+    "family": "Latin letterforms",
+    "id": "M",
+    "glyphs": "ÆæŒœØøÞþÐðŁłĐđĦħŊŋƵƶ"
+  },
+  {
+    "family": "Hiragana",
+    "id": "N",
+    "glyphs": "あいうえおかきくけこさしすせそたちつてと"
+  },
+  {
+    "family": "Katakana",
+    "id": "O",
+    "glyphs": "アイウエオカキクケコサシスセソタチツテト"
+  }
+]

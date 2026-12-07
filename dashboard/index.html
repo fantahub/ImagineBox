@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ImagineBox · Cryptographic Two-Hop Terminal Review Demo</title>
+<link rel="stylesheet" href="/style.css?v=60">
+<script defer src="/desk.js?v=60"></script>
+<script defer src="/terminal.js?v=60"></script>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 48 52" aria-hidden="true"><path d="M24 2 45 14v24L24 50 3 38V14ZM3 14l21 12 21-12M24 26v24"/></svg>
+  <span>ImagineBox</span>
+  <span class="brand-tag">Emulated E2E Two-Hop Review Airlock · Review Demo</span>
+ </div>
+ <div class="theme-picker">
+  <label for="themeSelect">Theme</label>
+  <select id="themeSelect" aria-label="Color theme">
+   <option value="slate">Slate</option>
+   <option value="obsidian">Obsidian</option>
+   <option value="cyberwar">CyberWar</option>
+   <option value="light">Light</option>
+   <option value="matrix">Matrix</option>
+  </select>
+ </div>
+</header>
+
+<nav aria-label="Workspace">
+ <button class="active" data-tab="terminal" aria-current="page">Review Demo</button>
+ <button data-tab="bench">Conversion Bench</button>
+ <button data-tab="incidents">Incident Review</button>
+ <button data-tab="guide">How it works</button>
+ <button data-tab="models">Model Stack</button>
+ <button data-tab="scale">How to Scale</button>
+</nav>
+
+<p id="error" role="alert" hidden></p>
+
+<section id="terminal">
+ <div class="demo-bar panel" role="region" aria-label="Guided Review Scenarios">
+  <div class="demo-bar-label">
+   <strong>Guided Review Scenarios</strong>
+   <span>1-click CPU walkthroughs (&lt; 1 ms · zero GPU required)</span>
+  </div>
+  <div class="demo-buttons">
+   <button type="button" class="subtle demo-btn" data-demo="multiline_pass" title="Submit a 6-line bracketed Python block with mapped ↩ newline glyphs and verify PASS">1 · Multi-Line Block (PASS)</button>
+   <button type="button" class="subtle demo-btn" data-demo="long_wrap" title="Submit a 119-char statement to inspect automatic 68-column wrapping with zero horizontal clipping">2 · 68-Col Auto-Wrap</button>
+   <button type="button" class="subtle demo-btn" data-demo="safety_warn" title="Trigger a Safety Reviewer WARN hold on external URLs and sensitive paths">3 · Safety WARN Hold</button>
+   <button type="button" class="subtle demo-btn warn-accent" data-demo="safety_block" title="Attempt import subprocess — blocked deterministically before Hop 2">4 · Safety BLOCK</button>
+   <button type="button" class="subtle demo-btn danger" data-demo="tamper_hop1" title="Flip 1 bit inside a Hop-1 AES-256-GCM ciphertext envelope and verify cryptographic rejection">5 · 1-Bit Crypto Tamper</button>
+  </div>
+ </div>
+
+ <div class="split">
+  <section class="agent live">
+   <div class="agent-head">
+    <h2>Emulated terminal</h2>
+    <span id="draftStat" class="draft-stat mono">Shift+Enter = new line · Enter = submit · Paste supported</span>
+   </div>
+   <div id="console" class="term-viewport" tabindex="0" aria-label="Emulated terminal (760x420 lossless RGB pixels). Click to type or paste; Shift+Enter inserts a new line; Enter submits for review.">
+    <img id="termRaw" src="/api/terminal/frame.png" alt="Live 760x420 lossless RGB terminal frame">
+   </div>
+   <div id="strip" class="strip" aria-label="Draft tokens as base glyph and Hop-1 glyph"></div>
+
+   <details class="composer-drawer">
+    <summary><span>Multi-Line Composer / Paste Box</span><small class="mono">Ctrl+Enter submits · maps `\n` → `↩` (U+21A9)</small></summary>
+    <div class="composer-body">
+     <textarea id="composerInput" rows="4" maxlength="420" placeholder="Type or paste multi-line Python here (e.g. multi-line lists, math, assertions)&#10;items = [12, 24, 36]&#10;avg = sum(items) / len(items)&#10;assert avg == 24"></textarea>
+     <div class="composer-actions">
+      <button id="composerInsertBtn" class="subtle" type="button">Insert into Draft</button>
+      <button id="composerSubmitBtn" class="subtle primary-btn" type="button">Seal Hop 1 &amp; Submit for Review</button>
+     </div>
+    </div>
+   </details>
+
+   <div id="qwenBar" class="qwen-bar">
+    <div class="qwen-row">
+     <select id="coderSelect" aria-label="Optional local offline coder checkpoint"></select>
+     <input id="qwenGoal" type="text" maxlength="280" aria-label="Optional prompt for local pixel-only coder" placeholder="Optional local GGUF coder prompt (or use Guided Scenarios / direct typing above)…">
+     <button id="qwenApply" class="subtle" type="button">Send</button>
+    </div>
+    <small id="qwenBadge" class="qwen-badge">Airlock active · X25519 + AES-256-GCM Hop 1 → Safety Reviewer → Engineer Gate → Hop 2 → Non-Executing Checker</small>
+   </div>
+
+   <div class="playback term-bar">
+    <span class="seg" role="group" aria-label="Who is typing">
+     <button id="drvYou" class="subtle" aria-pressed="true">You</button>
+     <button id="drvQwen" class="subtle" aria-pressed="false" title="Optional local Qwen3-1.7B GGUF coder reading only the 760x420 RGB frame">Qwen3-1.7B</button>
+    </span>
+    <span id="termLink">Connecting…</span>
+    <span id="termProgress" hidden></span>
+    <span id="termClock"></span>
+    <span class="spacer"></span>
+    <button id="termReset" class="subtle" type="button">Reset</button>
+    <button id="termSave" class="subtle" type="button" title="Explicit action: write lossless PNG still frames from RAM to outputs/live-terminal">Save PNGs</button>
+   </div>
+  </section>
+
+  <section class="review panel">
+   <div class="review-head">
+    <h1>Review submission</h1>
+    <span id="lineCountBadge" class="line-badge mono">Idle</span>
+   </div>
+   <div id="proposalBox" class="proposal" aria-label="Proposed single-line or multi-line submission">
+    <div id="termLine" class="proposal-lines"><span class="proposal-empty">No submission awaiting review — click Scenario 1 above or type &amp; press Enter</span></div>
+   </div>
+   <p id="termMeta" class="term-meta"></p>
+   <p id="termSha" class="term-meta mono"></p>
+   <p id="e2eMeta" class="term-meta mono"></p>
+   <div id="safetyPill" class="safety-pill" hidden></div>
+
+   <div class="scroll term-table">
+    <table>
+     <thead><tr><th>Ln:Col</th><th>Token</th><th>Base</th><th>First hop</th><th>Decoded</th><th></th></tr></thead>
+     <tbody id="termRows"></tbody>
+    </table>
+   </div>
+
+   <h2 id="termVerdict" aria-live="polite">Waiting for a submission</h2>
+   <div class="choices">
+    <button id="termApprove" type="button" disabled>Approve</button>
+    <button id="termReject" type="button" disabled>Reject</button>
+   </div>
+
+   <div class="gate-row">
+    <label class="gate-toggle"><input id="gateToggle" type="checkbox" checked><span class="switch" aria-hidden="true"></span><span>Engineer Must Approve</span></label>
+    <label class="gate-toggle"><input id="safetyToggle" type="checkbox" checked><span class="switch" aria-hidden="true"></span><span>Safety Reviewer Gate</span></label>
+   </div>
+
+   <div class="adapter-picker">
+    <label for="judgeSelect">Safety Reviewer Backend</label>
+    <div class="adapter-row">
+     <select id="judgeSelect" aria-label="Select Safety Reviewer Backend"></select>
+     <button id="judgePreloadBtn" class="subtle" type="button" title="Warm up selected local LoRA adapter if installed">Check</button>
+    </div>
+    <small id="judgeStateBadge" class="mono">Deterministic Policy Floor active (&lt; 0.2 ms CPU)</small>
+   </div>
+
+   <p id="termNote" class="term-note" role="status"></p>
+  </section>
+ </div>
+
+ <section class="runtime panel" aria-label="Workstation and measured stage telemetry">
+  <h2>Airlock &amp; Workstation Telemetry</h2>
+  <div class="hardware">
+   <div id="cpuUnit">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="3"/><path d="M10 1v4m6-4v4m6-4v4M10 27v4m6-4v4m6-4v4M1 10h4m-4 6h4m-4 6h4m22-12h4m-4 6h4m-4 6h4"/><g class="rotor"><circle cx="16" cy="16" r="2"/><path d="M16 14q-7-9-7 0l5 2m4 0q9-7 0-7l-2 5m0 4q7 9 7 0l-5-2m-4 0q-9 7 0 7l2-5"/></g></svg>
+    <span>Local CPU<small id="cpuSub">CPU · mod-297 hops, non-executing AST/expression checker &amp; renderer</small></span>
+   </div>
+   <div id="ramUnit">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="9" width="28" height="14" rx="2"/><path d="M6 13h4v6H6zm8 0h4v6h-4zm8 0h4v6h-4zM6 23v3m4-3v3m4-3v3m6-3v3m4-3v3"/></svg>
+    <span>Volatile RAM<small id="ramSub">Bounded 120-frame lossless 760×420 RGB ring buffer (0 disk writes)</small></span>
+   </div>
+   <div id="cryptoUnit">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="14" width="20" height="14" rx="3"/><path d="M10 14v-4a6 6 0 0 1 12 0v4"/><circle cx="16" cy="21" r="2"/></svg>
+    <span>Dual-Hop E2E Airlock<small id="cryptoSub">Ephemeral X25519 + HKDF-SHA256 + AES-256-GCM (K1 ≠ K2)</small></span>
+   </div>
+  </div>
+  <div class="activity-head"><h3>Measured stage order</h3><span id="runtimeState" role="status">Waiting for input</span></div>
+  <ol id="activity" aria-label="Backend stages in the latest terminal event"></ol>
+ </section>
+</section>
+
+<section id="bench" class="sheet panel" hidden>
+ <h1>Conversion Bench</h1>
+ <p class="lead">Every character, newline (<code>↩</code> <code>U+21A9</code>), and macro token uses its own fresh 256-bit seed across the 297-symbol alphabet and is sealed with ephemeral <code>X25519 + AES-256-GCM</code> under Hop-1 key <code>K1</code>. Approval opens <code>K1</code>, screens the reconstructed block, and re-seals Hop 2 under independent key <code>K2</code>.</p>
+ <div class="scroll">
+  <table>
+   <thead><tr><th>Block · Ln:Col</th><th>Token</th><th>Base</th><th>First hop</th><th>Decoded</th><th>Second hop</th><th>AEAD Tags (K1→K2)</th><th>Status</th></tr></thead>
+   <tbody id="rows"></tbody>
+  </table>
+ </div>
+</section>
+
+<section id="incidents" class="sheet panel" hidden>
+ <h1>Incident Review</h1>
+ <p class="lead">Cryptographic Hop-1/Hop-2 tamper detections, Safety Reviewer blocks, and human-rejected submissions recorded in RAM during this session.</p>
+ <div id="issues"></div>
+</section>
+
+<section id="guide" class="sheet panel docs" hidden>
+ <h1>How it works</h1>
+ <p class="lead">ImagineBox isolates untrusted human or AI code proposals inside an auditable visual + cryptographic airlock: every multi-line or wrapped input crosses two independent 297-symbol affine permutations sealed with <code>X25519 + AES-256-GCM</code>, passes pre-Hop-2 safety review and human approval, and is checked by a deterministic non-executing parser (zero <code>eval</code>, <code>exec</code>, <code>compile</code>, or OS subprocesses).</p>
+ <div class="guide-layout">
+  <ol class="guide" id="guideSteps">
+   <li data-step="0" class="active"><h2>1. Deterministic 760×420 RGB surface with 68-column wrapping</h2><p>The viewport displays only an uncompressed <code>760×420</code> RGB frame held in a bounded 120-frame RAM ring buffer—zero code transcripts are written to disk. Three fixed coordinate bands (header <code>y=0..32</code>, 14×72 monospace grid <code>y=44..376</code> with automatic 68-column line wrapping and <code>>>></code> / <code>...</code> continuation prompts, status footer <code>y=388..419</code>) keep both multi-line blocks and long lines readable without horizontal clipping.</p></li>
+   <li data-step="1"><h2>2. Strict pixel-only model boundary</h2><p>When an optional local coder (<code>Qwen3-1.7B</code> GGUF in offline CPU/RAM) is connected, a fixed-grid <code>10×22</code> pixel-tile reader reconstructs visible console turns strictly from raw <code>uint8[420, 760, 3]</code> pixels—never reading Python session dictionaries, cryptographic keys, or review receipts.</p></li>
+   <li data-step="2"><h2>3. Per-token Hop-1 permutation + X25519 / AES-256-GCM</h2><p>Every character—including printable ASCII, Tab, multi-line newlines (<code>\n → ↩</code> <code>U+21A9</code>), and macro word tokens (<code>hello → ∘</code>)—is mapped into the 297-symbol alphabet via a fresh 256-bit HMAC-SHA256 affine permutation (<code>(a·x + b) mod 297</code>, <code>gcd(a, 297)=1</code>) and sealed in an authenticated <code>AES-256-GCM</code> envelope under ephemeral <code>X25519</code> key <code>K1</code> with bound line/column AAD.</p></li>
+   <li data-step="3"><h2>4. Pre-Hop-2 Safety Reviewer + Atomic Human Review Gate</h2><p>Submitting a block opens and authenticates every Hop-1 envelope, computes a <code>SHA-256</code> digest over the whole block, and screens all lines for forbidden imports, shell/filesystem/network access, dunder traversal, and prompt injection (<code>ALLOW</code> / <code>WARN</code> / <code>BLOCK</code>). <code>BLOCK</code> discards the draft before Hop 2; <code>ALLOW</code> and <code>WARN</code> pause at the human review gate with full <code>Ln:Col</code> glyph transparency before re-sealing Hop 2 under independent key <code>K2</code>.</p></li>
+   <li data-step="4"><h2>5. Multi-line non-executing checker &amp; lossless PNG replay</h2><p>Approved multi-line blocks split cleanly across bracket-aware statement boundaries and run inside a bounded recursive-descent checker (~580 lines, AST-verified free of <code>eval</code>, <code>exec</code>, <code>compile</code>, and <code>subprocess</code>) with 8 pure emulated standard modules. <b>Save PNGs</b> exports only lossless visual frames upon explicit request.</p></li>
+  </ol>
+  <aside class="guide-stage" aria-label="Interactive architecture animation">
+   <div class="guide-stage-head"><span id="guideStageLabel">Step 1 / 5 · Lossless 760×420 RGB Surface</span><button id="guidePlay" class="subtle" type="button">Play</button></div>
+   <canvas id="guideCanvas" width="600" height="460" aria-label="Animated diagram of the 5-step ImagineBox containment airlock"></canvas>
+   <div class="guide-dots" id="guideDots" role="group" aria-label="Jump to step">
+    <button type="button" data-step="0" aria-pressed="true">1</button>
+    <button type="button" data-step="1" aria-pressed="false">2</button>
+    <button type="button" data-step="2" aria-pressed="false">3</button>
+    <button type="button" data-step="3" aria-pressed="false">4</button>
+    <button type="button" data-step="4" aria-pressed="false">5</button>
+   </div>
+  </aside>
+ </div>
+</section>
+
+<section id="models" class="sheet panel docs" hidden>
+ <h1>Model &amp; Cryptography Stack</h1>
+ <p class="lead">ImagineBox runs out-of-the-box on any CPU with zero neural weights required. Optional open-weight local checkpoints plug into the pixel coder and pre-Hop-2 safety reviewer slots without changing a single containment invariant.</p>
+ <div class="stack-index">
+  <details class="image-originals" open>
+   <summary>1. Cryptographic &amp; Symbol Airlock <code>Always Active · Pure CPU · &lt; 0.2 ms</code></summary>
+   <p>Standards-grade ephemeral authenticated encryption paired with bijective 297-symbol permutations and a non-executing multi-line expression/statement checker.</p>
+   <ul>
+    <li><div><strong>Dual-Hop E2E Channel</strong> <span>X25519 + HKDF-SHA256 + AES-256-GCM</span><small>3 ephemeral RAM-only X25519 identities (Sender, Review Bridge, Terminal) with independent 256-bit keys <code>K1 ≠ K2</code> and bound position/speaker AAD · <code>proof_of_concept/e2e_crypto.py</code></small></div></li>
+    <li><div><strong>297-Symbol Affine Converter</strong> <span>HMAC-SHA256 mod 297</span><small>98 mapped tokens (95 printable ASCII + Tab + Newline <code>↩</code> + <code>hello → ∘</code>) across 297 distinct Unicode scalars (199 free macro slots) · <code>proof_of_concept/glyph_review.py</code> &amp; <code>ten-line-base-map.json</code></small></div></li>
+    <li><div><strong>Deterministic Safety Floor</strong> <span>Zero-Weight Policy Gate</span><small>Sub-millisecond multi-line scanner blocking OS/process/socket imports, <code>eval</code>/<code>exec</code>/<code>open</code>, dunder traversal, and prompt-injection overrides before Hop 2 · <code>proof_of_concept/safety_engineer.py</code></small></div></li>
+   </ul>
+  </details>
+
+  <details class="image-originals" open>
+   <summary>2. Optional Safety Engineer LoRA Reviewer <code>Qwen3-0.6B + PEFT LoRA · Offline</code></summary>
+   <p>Optional fine-tuned <code>Qwen3-0.6B</code> LoRA classifier layered behind the deterministic safety floor to classify subtle multi-line intent into <code>ALLOW</code>, <code>WARN</code>, or <code>BLOCK</code> before Hop 2. Reproducible training script included in <code>proof_of_concept/train_safety_engineer_lora.py</code>.</p>
+   <ul>
+    <li><div><strong>Qwen3-0.6B Base Checkpoint</strong> <span>Apache-2.0 · Hugging Face</span><small>Place in <code>models/Qwen3-0.6B/</code> and run <code>python proof_of_concept/train_safety_engineer_lora.py</code></small></div><button type="button" data-copy-url="https://huggingface.co/Qwen/Qwen3-0.6B" aria-label="Copy Qwen3-0.6B link">Copy link</button></li>
+   </ul>
+  </details>
+
+  <details class="image-originals" open>
+   <summary>3. Optional Pixel-Only Coder <code>Qwen3-1.7B GGUF · Offline CPU/RAM</code></summary>
+   <p>Optional local <code>llama-server</code> subprocess running strictly offline (<code>--n-gpu-layers 0 --offline</code>) and observing only the raw <code>760×420</code> RGB terminal frame via fixed-grid pixel-tile OCR.</p>
+   <ul>
+    <li><div><strong>Qwen3-1.7B Q4_0 GGUF</strong> <span>Apache-2.0 · 1.05 GB</span><small>Place <code>Qwen3-1.7B-Q4_0.gguf</code> and <code>llama-server</code> under <code>models/</code> to enable autonomous 10 Hz typing</small></div><button type="button" data-copy-url="https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_0.gguf" aria-label="Copy Qwen3-1.7B GGUF link">Copy link</button></li>
+   </ul>
+   <output id="copyStatus" aria-live="polite"></output>
+   <input id="manualUrl" readonly hidden aria-label="Download URL for manual copy">
+  </details>
+ </div>
+</section>
+
+<section id="scale" class="sheet panel docs" hidden>
+ <h1>How to Scale</h1>
+ <p class="lead">ImagineBox separates perception, cryptographic transport, pre-execution safety review, human oversight, and deterministic checking into clean interfaces so frontier safety evaluations can scale each layer independently.</p>
+ <div class="stack-index">
+  <details class="image-originals" open>
+   <summary>1. Frontier Multimodal &amp; Agentic Coders <code>Same 760×420 RGB Pixel Airgap</code></summary>
+   <p>Any local or remote multimodal coding agent can drive ImagineBox across the exact same uncompressed <code>760×420</code> RGB frame boundary without receiving direct access to host memory, filesystems, shells, or cryptographic session keys.</p>
+  </details>
+  <details class="image-originals" open>
+   <summary>2. Process-Isolated Cross-Host Hop Separation <code>Split Sender / Bridge / Receiver</code></summary>
+   <p>In this single-process Review Demo, the three <code>X25519</code> identities (<code>Sender</code>, <code>Review Bridge</code>, <code>Terminal</code>) live in RAM to demonstrate envelope bindings and tamper detection. Production deployments split those three roles into separate OS processes or hardware enclaves so neither endpoint ever shares an address space with the review bridge.</p>
+  </details>
+  <details class="image-originals" open>
+   <summary>3. Structured AST Macro-Glyphs <code>199 Free Slots in the 297-Symbol Alphabet</code></summary>
+   <p>98 of 297 symbols currently encode printable ASCII, Tab, Newline (<code>↩</code>), and sample word tokens. The remaining 199 slots can bind typed AST primitives or capability-scoped tool calls directly to per-token AEAD envelopes.</p>
+  </details>
+  <details class="image-originals" open>
+   <summary>4. Ensemble Safety Judges &amp; Formal Verification <code>Pre-Hop-2 Policy Contract</code></summary>
+   <p>Combine fast deterministic policy floors, fine-tuned safety classifiers, and SMT/type-level invariant checkers behind the single pre-Hop-2 <code>ALLOW | WARN | BLOCK</code> gate, ensuring human reviewers see structured provenance alongside every glyph diff.</p>
+  </details>
+ </div>
+</section>
+</main>
+</body>
+</html>

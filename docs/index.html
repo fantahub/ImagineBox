@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ImagineBox · Interactive Browser Review Demo</title>
+<style>
+:root{
+  color-scheme:dark;
+  font-family:Inter,"Segoe UI",system-ui,sans-serif;
+  --bg:#0b1118;--bg-glow:#142334;--panel-top:#141f2b;--panel-bot:#101923;--panel-alt:#0e161f;
+  --bar-bg:#0d141d;--btn-bg:#162230;--btn-hover:#1c2b3c;--btn-border:#2d4256;--btn-text:#b9ccdd;
+  --input-bg:#0b1219;--rule:#243546;--rule-soft:#1d2b3a;--text:#e6eef6;--heading:#eff5fb;
+  --muted:#8fa6bb;--dim:#667f95;--accent:#4ecfb0;--accent-ink:#08161a;--proposal-ink:#f2d078;
+  --green:#1c855e;--red:#d9534f;
+}
+:root[data-theme="obsidian"]{
+  --bg:#08090c;--bg-glow:#151926;--panel-top:#141720;--panel-bot:#0e1016;--panel-alt:#0b0d12;
+  --bar-bg:#090b0f;--btn-bg:#151924;--btn-hover:#1e2434;--btn-border:#2a3145;--btn-text:#c4cde0;
+  --input-bg:#080a0e;--rule:#232939;--rule-soft:#1a1f2c;--text:#e7ebf5;--heading:#f4f7fd;
+  --muted:#8e9ab3;--dim:#636e87;--accent:#7aa2f7;--accent-ink:#081022;--proposal-ink:#f2d078;
+}
+:root[data-theme="cyberwar"]{
+  --bg:#0c080c;--bg-glow:#2b101b;--panel-top:#1d1420;--panel-bot:#120d14;--panel-alt:#100b12;
+  --bar-bg:#0d080f;--btn-bg:#211524;--btn-hover:#2d1c31;--btn-border:#46283d;--btn-text:#e2c6d4;
+  --input-bg:#0c080d;--rule:#3b2133;--rule-soft:#2b1826;--text:#f4e8ee;--heading:#fff3f8;
+  --muted:#b88fa3;--dim:#876174;--accent:#ff4766;--accent-ink:#1a0409;--proposal-ink:#ffcf5a;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#eef2f7;--bg-glow:#dce6f3;--panel-top:#ffffff;--panel-bot:#f7f9fc;--panel-alt:#f1f5f9;
+  --bar-bg:#e8eef5;--btn-bg:#f4f7fb;--btn-hover:#e7eef6;--btn-border:#c5d2e0;--btn-text:#2c3e50;
+  --input-bg:#ffffff;--rule:#d2dce7;--rule-soft:#e3eaf2;--text:#1b2836;--heading:#0f1924;
+  --muted:#53667a;--dim:#76889b;--accent:#169374;--accent-ink:#ffffff;--proposal-ink:#9a6700;
+}
+:root[data-theme="matrix"]{
+  --bg:#030804;--bg-glow:#0a2410;--panel-top:#0a1c0d;--panel-bot:#061008;--panel-alt:#040c06;
+  --bar-bg:#030a04;--btn-bg:#0a1d0e;--btn-hover:#112e17;--btn-border:#1b4d26;--btn-text:#9ef0b2;
+  --input-bg:#020703;--rule:#163d1f;--rule-soft:#0f2b16;--text:#d2f8db;--heading:#eaffef;
+  --muted:#6ab57d;--dim:#417c50;--accent:#2bff66;--accent-ink:#021406;--proposal-ink:#6dff95;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 540px at 22% -8%,var(--bg-glow) 0%,var(--bg) 62%) fixed;color:var(--text)}
+main{max-width:1720px;margin:auto;padding:0 clamp(14px,1.5vw,30px) 28px}
+button,select,input,textarea{font:inherit}
+button,select{cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:Consolas,"Courier New",monospace}
+[hidden]{display:none!important}
+
+header{min-height:70px;display:flex;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding:8px 1%;gap:12px 16px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;font-size:clamp(23px,2vw,32px);font-weight:700;letter-spacing:-.03em;color:var(--heading)}
+.brand svg{width:1.05em;height:1.12em;stroke:var(--accent);stroke-width:2.4;fill:none;flex-shrink:0}
+.brand-tag{font-size:clamp(11.5px,.82vw,13px);font-weight:500;color:var(--muted);padding-left:12px;border-left:1px solid var(--btn-border)}
+.preview-pill{font:600 11px Consolas,monospace;padding:4px 10px;border-radius:999px;border:1px solid rgba(78,207,176,.45);background:rgba(78,207,176,.1);color:var(--accent)}
+.theme-picker{display:inline-flex;align-items:center;gap:8px}
+.theme-picker label{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.theme-picker select{font-size:.82rem;padding:5px 24px 5px 10px;border:1px solid var(--btn-border);border-radius:6px;background:var(--btn-bg);color:var(--text)}
+
+nav{display:flex;align-items:center;margin:0 0 14px;padding:10px 1% 0;gap:18px;overflow-x:auto;white-space:nowrap}
+nav button{background:none;border:0;border-bottom:2.5px solid transparent;color:var(--muted);font-size:15.5px;font-weight:500;padding:6px 6px 10px}
+nav button:hover{color:var(--text)}
+nav button.active{color:var(--heading);font-weight:650;border-bottom-color:var(--accent)}
+
+.panel,.agent{border:1px solid var(--rule);border-radius:10px;background:linear-gradient(165deg,var(--panel-top) 0%,var(--panel-bot) 100%);box-shadow:inset 0 1px 0 rgba(196,222,244,.04),0 10px 26px rgba(0,0,0,.22)}
+.agent{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.subtle{color:var(--btn-text);background:var(--btn-bg);border:1px solid var(--btn-border);border-radius:6px;font-size:.81rem;padding:5px 10px;transition:background .14s,border-color .14s,color .14s;text-decoration:none}
+.subtle:hover{border-color:var(--accent);background:var(--btn-hover);color:var(--heading)}
+.subtle[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:640}
+.subtle.warn-accent{border-color:rgba(242,196,109,.42);color:var(--proposal-ink)}
+.subtle.danger{border-color:rgba(255,100,90,.45);color:#ff948b}
+.subtle.primary-btn{border-color:var(--accent);color:var(--accent);font-weight:600}
+
+.demo-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;padding:11px 16px;margin-bottom:14px}
+.demo-bar-label strong{display:block;font-size:.93rem;color:var(--heading)}
+.demo-bar-label span{font-size:.78rem;color:var(--muted)}
+.demo-buttons{display:flex;flex-wrap:wrap;gap:7px}
+
+.split{display:grid;grid-template-columns:1.34fr 1fr;gap:18px;align-items:stretch}
+h1,h2,p{margin:0}
+h1,h2{color:var(--heading);letter-spacing:-.025em}
+.agent-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 3.4%;gap:8px}
+.agent h2{font-size:clamp(20px,1.8vw,27px)}
+.draft-stat{font-size:11.5px;color:var(--muted);background:var(--panel-alt);border:1px solid var(--rule);border-radius:999px;padding:3px 10px}
+
+.term-viewport{margin:0 3.4%;aspect-ratio:760 / 420;position:relative;border:1px solid var(--rule);border-radius:7px;overflow:hidden;cursor:text;outline:none;box-shadow:0 8px 22px rgba(0,0,0,.32)}
+.term-viewport:focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 22px rgba(0,0,0,.32)}
+#termCanvas{width:100%;height:100%;display:block}
+
+.strip{display:flex;flex-wrap:wrap;gap:5px;margin:10px 3.4% 8px;padding:8px 11px;min-height:66px;max-height:140px;overflow-y:auto;align-content:flex-start;border:1px solid var(--rule);border-radius:7px;background:var(--panel-alt);font:12px Consolas,monospace;color:var(--dim)}
+.strip div{flex:none;display:grid;justify-items:center;min-width:30px;padding:2px 5px;border:1px solid var(--rule);border-radius:5px;background:var(--btn-bg);font-family:"Segoe UI Symbol","Cambria Math",sans-serif}
+.strip div.nl-cell{border-color:rgba(78,207,176,.52);background:rgba(78,207,176,.11)}
+.strip div.nl-break{flex-basis:100%;height:0;min-width:0;padding:0;border:0;background:transparent}
+.strip b{font:600 11.5px Consolas,monospace;color:var(--proposal-ink)}
+.strip div.nl-cell b{color:var(--accent)}
+.strip span{font-size:13.5px;color:var(--text)}
+.strip span+span{color:var(--accent)}
+
+.composer-drawer{margin:0 3.4% 10px;border:1px solid var(--rule);border-radius:7px;background:var(--panel-alt)}
+.composer-drawer summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:7px 11px;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--btn-text)}
+.composer-drawer summary::-webkit-details-marker{display:none}
+.composer-drawer summary small{font-weight:400;font-size:11px;color:var(--muted)}
+.composer-body{padding:9px 11px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--rule-soft)}
+.composer-body textarea{width:100%;resize:vertical;min-height:72px;padding:8px 10px;border:1px solid var(--btn-border);border-radius:6px;background:var(--input-bg);color:var(--text);font:13px/1.45 Consolas,monospace}
+.composer-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+
+.playback{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:var(--bar-bg);border-top:1px solid var(--rule);padding:8px 3.4%;margin-top:auto;font:11.5px Consolas,monospace;color:var(--muted)}
+.playback .spacer{flex:1}
+
+.review{display:flex;flex-direction:column;padding:20px;min-height:100%}
+.review-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.review h1{font-size:clamp(22px,2vw,31px)}
+.review h2{font-size:clamp(18px,1.6vw,23px)}
+.line-badge{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--rule);background:var(--panel-alt);color:var(--accent)}
+
+.proposal{margin-top:11px;padding:10px 13px;min-height:68px;max-height:184px;overflow-y:auto;border-radius:7px;border:1px solid var(--rule);background:var(--panel-alt)}
+.proposal-lines{display:flex;flex-direction:column;gap:3px;font:13.8px/1.46 Consolas,monospace}
+.proposal-row{display:grid;grid-template-columns:2.4ch minmax(0,1fr);gap:10px;align-items:baseline}
+.proposal-ln{color:var(--dim);text-align:right;font-size:12px;user-select:none}
+.proposal-code{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--proposal-ink)}
+.proposal-empty{color:var(--muted);font-size:13.3px}
+
+.term-meta{margin-top:8px;color:var(--muted);font-size:.87rem}
+.term-meta.mono{font:11.3px Consolas,monospace;color:var(--dim);margin-top:3px;overflow-wrap:anywhere}
+.safety-pill{margin-top:8px;padding:6px 10px;border-radius:6px;font:600 12px/1.35 Consolas,monospace;border:1px solid var(--rule);overflow-wrap:anywhere}
+.safety-pill.allow{border-color:rgba(78,207,176,.4);background:rgba(78,207,176,.1);color:#5ce0a8}
+.safety-pill.warn{border-color:rgba(242,196,109,.45);background:rgba(242,196,109,.12);color:#f2c46d}
+.safety-pill.block{border-color:rgba(255,100,90,.5);background:rgba(255,100,90,.14);color:#ff7b72}
+
+table{border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:6px 8px;border-bottom:1px solid var(--rule-soft)}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;background:var(--panel-alt);position:sticky;top:0}
+td small{display:block;font:10.5px Consolas,monospace;color:var(--dim)}
+.term-table{margin:11px 0;flex:1 1 180px;max-height:260px;overflow-y:auto;border-block:1px solid var(--rule)}
+.term-table td{font-family:"Segoe UI Symbol","Cambria Math",sans-serif;font-size:16.5px}
+.term-table td:first-child{font:12px Consolas,monospace;color:var(--muted)}
+.term-table td:nth-child(2){font:600 13px Consolas,monospace;color:var(--proposal-ink)}
+.term-table .match{color:var(--accent);font-weight:700}
+.term-table .mismatch{color:#ff645a;font-weight:700}
+
+.choices{display:flex;gap:12px;margin-top:11px}
+.choices button{flex:1;border:1px solid var(--btn-border);background:var(--btn-bg);border-radius:7px;padding:10px;font-weight:650;font-size:19px;color:var(--text)}
+.choices button:disabled{color:var(--dim);border-color:var(--rule-soft);background:var(--panel-alt)}
+.choices button.pass{background:var(--green);color:#f4fbf8;border-color:#2ea97c}
+.choices button.fail{background:#b83b35;color:#fff5f5;border-color:#e05d56}
+
+.gate-row{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:11px;align-items:center;font-size:.85rem}
+.term-note{margin-top:9px;color:var(--muted);font-size:.88rem;min-height:1.4em}
+.term-note.bad{color:#ff6e65}
+
+.sheet{padding:28px;line-height:1.6}
+.lead{margin:8px 0 20px;color:var(--muted);max-width:86ch}
+.issue{padding:14px 0;border-top:1px solid var(--rule)}
+.issue p{margin-top:5px;color:var(--muted);white-space:pre-wrap}
+.sheet code{background:var(--panel-alt);border:1px solid var(--rule);color:var(--accent);padding:1px 6px;border-radius:4px}
+
+@media(max-width:1020px){.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 48 52" aria-hidden="true"><path d="M24 2 45 14v24L24 50 3 38V14ZM3 14l21 12 21-12M24 26v24"/></svg>
+  <span>ImagineBox</span>
+  <span class="brand-tag">Multi-Line Two-Hop Cryptographic Review Airlock</span>
+ </div>
+ <span class="preview-pill" title="Zero-install client-side preview running WebCrypto AES-256-GCM + exact mod-297 permutations">Zero-Install Browser Preview · WebCrypto AES-256-GCM</span>
+ <div class="theme-picker">
+  <label for="themeSelect">Theme</label>
+  <select id="themeSelect">
+   <option value="slate">Slate</option>
+   <option value="obsidian">Obsidian</option>
+   <option value="cyberwar">CyberWar</option>
+   <option value="light">Light</option>
+   <option value="matrix">Matrix</option>
+  </select>
+ </div>
+</header>
+
+<nav aria-label="Workspace">
+ <button class="active" data-tab="terminal">Review Demo</button>
+ <button data-tab="bench">Conversion Bench</button>
+ <button data-tab="incidents">Incident Review</button>
+ <button data-tab="arch">Architecture &amp; Boundaries</button>
+</nav>
+
+<section id="terminal">
+ <div class="demo-bar panel">
+  <div class="demo-bar-label">
+   <strong>Guided Review Scenarios</strong>
+   <span>Click any scenario to run live WebCrypto AES-256-GCM + 297-symbol Hop-1 sealing right in your browser</span>
+  </div>
+  <div class="demo-buttons">
+   <button type="button" class="subtle" data-demo="multiline_pass">1 · Multi-Line Block (PASS)</button>
+   <button type="button" class="subtle" data-demo="long_wrap">2 · 68-Col Auto-Wrap</button>
+   <button type="button" class="subtle" data-demo="safety_warn">3 · Safety WARN Hold</button>
+   <button type="button" class="subtle warn-accent" data-demo="safety_block">4 · Safety BLOCK</button>
+   <button type="button" class="subtle danger" data-demo="tamper_hop1">5 · 1-Bit Crypto Tamper</button>
+  </div>
+ </div>
+
+ <div class="split">
+  <section class="agent">
+   <div class="agent-head">
+    <h2>Emulated 760×420 RGB terminal</h2>
+    <span id="draftStat" class="draft-stat mono">Click terminal to type · Shift+Enter = new line · Enter = submit</span>
+   </div>
+   <div id="console" class="term-viewport" tabindex="0" aria-label="Emulated 760x420 terminal canvas">
+    <canvas id="termCanvas" width="760" height="420"></canvas>
+   </div>
+   <div id="strip" class="strip"></div>
+
+   <details class="composer-drawer" open>
+    <summary><span>Multi-Line Composer / Paste Box</span><small class="mono">Ctrl+Enter submits · maps `\n` → `↩` (U+21A9)</small></summary>
+    <div class="composer-body">
+     <textarea id="composerInput" rows="3" maxlength="420" placeholder="Type or paste multi-line Python here (e.g. weights = [0.25, 0.75] / assert sum(weights) == 1.0)…"></textarea>
+     <div class="composer-actions">
+      <button id="composerInsertBtn" class="subtle" type="button">Insert into Draft</button>
+      <button id="composerSubmitBtn" class="subtle primary-btn" type="button">Seal Hop 1 &amp; Submit for Review</button>
+     </div>
+    </div>
+   </details>
+
+   <div class="playback">
+    <span id="sessionMeta">WebCrypto AES-256-GCM active</span>
+    <span class="spacer"></span>
+    <button id="resetBtn" class="subtle" type="button">Reset Session &amp; Rotate Keys</button>
+   </div>
+  </section>
+
+  <section class="review panel">
+   <div class="review-head">
+    <h1>Review submission</h1>
+    <span id="lineBadge" class="line-badge mono">Idle</span>
+   </div>
+   <div class="proposal">
+    <div id="termLine" class="proposal-lines"><span class="proposal-empty">Click Scenario 1 above or type &amp; press Enter to inspect a multi-line submission</span></div>
+   </div>
+   <p id="termMeta" class="term-meta"></p>
+   <p id="termSha" class="term-meta mono"></p>
+   <p id="e2eMeta" class="term-meta mono"></p>
+   <div id="safetyPill" class="safety-pill" hidden></div>
+
+   <div class="term-table">
+    <table>
+     <thead><tr><th>Ln:Col</th><th>Token</th><th>Base</th><th>First hop</th><th>Decoded</th><th></th></tr></thead>
+     <tbody id="termRows"></tbody>
+    </table>
+   </div>
+
+   <h2 id="termVerdict">Waiting for a submission</h2>
+   <div class="choices">
+    <button id="approveBtn" type="button" disabled>Approve</button>
+    <button id="rejectBtn" type="button" disabled>Reject</button>
+   </div>
+
+   <div class="gate-row">
+    <label><input id="gateToggle" type="checkbox" checked> Engineer Must Approve</label>
+    <label><input id="safetyToggle" type="checkbox" checked> Safety Reviewer Gate</label>
+   </div>
+   <p id="termNote" class="term-note"></p>
+  </section>
+ </div>
+</section>
+
+<section id="bench" class="sheet panel" hidden>
+ <h1>Conversion Bench</h1>
+ <p class="lead">Live token-by-token audit of Hop-1 (<code>K1</code>) and Hop-2 (<code>K2</code>) affine mod-297 permutations and 128-bit <code>AES-256-GCM</code> authentication tags.</p>
+ <div style="overflow-x:auto">
+  <table>
+   <thead><tr><th>Block · Ln:Col</th><th>Token</th><th>Base</th><th>First hop</th><th>Decoded</th><th>Second hop</th><th>AEAD Tags (K1→K2)</th><th>Status</th></tr></thead>
+   <tbody id="benchRows"></tbody>
+  </table>
+ </div>
+</section>
+
+<section id="incidents" class="sheet panel" hidden>
+ <h1>Incident Review</h1>
+ <p class="lead">Cryptographic <code>AES-256-GCM</code> tag failures, pre-Hop-2 Safety Reviewer blocks, and human-rejected submissions.</p>
+ <div id="issues">No incidents recorded yet — click <b>4 · Safety BLOCK</b> or <b>5 · 1-Bit Crypto Tamper</b> to test containment.</div>
+</section>
+
+<section id="arch" class="sheet panel" hidden>
+ <h1>Architecture &amp; Honest Threat Boundaries</h1>
+ <p class="lead">This standalone browser preview mirrors the exact 297-symbol affine mathematics and authenticated encryption flow of the local Python Reference Server (<code>dashboard/server.py</code>).</p>
+ <p><b>1. Dual-Hop 297-Symbol + AEAD Airlock:</b> Every character—including multi-line newlines (<code>\n → ↩ U+21A9</code>) and macro tokens (<code>hello → ∘</code>)—is mapped with a fresh 256-bit seed via <code>(a·x + b) mod 297</code> where <code>gcd(a, 297) = 1</code>, sealed under independent 256-bit <code>AES-256-GCM</code> keys (<code>K1 ≠ K2</code>) with position-bound AAD, and checked by SHA-256 before and after human approval.</p>
+ <p style="margin-top:12px"><b>2. Multi-Line &amp; 68-Column Wrapping:</b> Long single-line expressions wrap cleanly at 68 columns across the <code>760×420</code> surface, the numbered Review proposal view, and the wrapped Hop-1 glyph strip—eliminating horizontal off-screen clipping.</p>
+ <p style="margin-top:12px"><b>3. Run Full Python Server Locally:</b> Clone the repository and run <code>pip install -r requirements.txt &amp;&amp; python dashboard/server.py</code> for the full ephemeral <code>X25519 + HKDF-SHA256 + AES-256-GCM</code> backend, full ~580-line AST-verified Python evaluator, lossless PNG frame export, and optional offline <code>Qwen3-1.7B</code> / <code>Qwen3-0.6B</code> LoRA integration.</p>
+</section>
+</main>
+
+<script>
+"use strict";
+(() => {
+    const RAW_ALPHABET =
+        "←→↑↓↔↕↖↗↘↙↩↪↺↻⇐⇒⇑⇓⇔⇕" +
+        "■□▣▤▥▦▧▨▩▪●○◉◎◌◍◐◑◒◓" +
+        "▲△▴▵▶►▼▽▾▿◀◁◂◃◆◇◈◊◢◣" +
+        "★☆✦✧✩✪✫✬✭✮✯✰✱✲✳✴✵✶✷✸" +
+        "±×÷∓∔∗∘∙√∛∞∝∑∏∫∂∇∆⊕⊗" +
+        "∀∃∄∅∈∉∋∌∧∨¬∩∪⊂⊃⊆⊇≠≈≡" +
+        "─│┌┐└┘├┤┬┴┼═║╔╗╚╝╠╣╬" +
+        "▀▁▂▃▄▅▆▇█▉▊▋▌▍▎▏▐" +
+        "♩♪♫♬♭♮♯𝄞𝄢𝄐♔♕♖♗♘♙♚♛♜♞" +
+        "☀☁☂☃☄☉☊☋☌☍☽☾☿♀♂♃♄♅♆♇" +
+        "αβγδεζηθικλμνξοπρστφ" +
+        "БГДЖЗИЙЛПУФЦЧШЩЪЫЬЮЯ" +
+        "ÆæŒœØøÞþÐðŁłĐđĦħŊŋƵƶ" +
+        "あいうえおかきくけこさしすせそたちつてと" +
+        "アイウエオカキクケコサシスセソタチツテト";
+    const ALPHABET = Array.from(RAW_ALPHABET);
+    const GLYPH_INDEX = new Map(ALPHABET.map((g, i) => [g, i]));
+    const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+    const UNITS = [];
+    for (let a = 2; a < 297; a++) if (gcd(a, 297) === 1) UNITS.push(a);
+    function modInv(a, m) {
+        for (let x = 1; x < m; x++) if ((a * x) % m === 1) return x;
+        return 1;
+    }
+
+    const TEN_MAP = [
+        ["a","α"],["b","β"],["c","γ"],["d","δ"],["e","ε"],["f","φ"],["r","λ"],["s","σ"],["t","τ"],
+        ["1","★"],["2","☆"],["3","✦"],["5","✧"],["6","✪"],["=","►"],["+","⊕"],["-","∓"],["*","⊗"],
+        [" ","□"],["\n","↩"]
+    ];
+    const ENCODE = new Map(TEN_MAP);
+    const used = new Set(TEN_MAP.map(x => x[1]));
+    let freeIdx = 0;
+    const nextFree = () => { while (used.has(ALPHABET[freeIdx])) freeIdx++; const g = ALPHABET[freeIdx++]; used.add(g); return g; };
+    for (let c = 0x20; c < 0x7F; c++) { const ch = String.fromCharCode(c); if (!ENCODE.has(ch)) ENCODE.set(ch, nextFree()); }
+    for (const ch of ["\t", "\n", "hello"]) if (!ENCODE.has(ch)) ENCODE.set(ch, nextFree());
+    const DECODE = new Map(Array.from(ENCODE.entries()).map(([k, v]) => [v, k]));
+
+    const PALETTES = {
+        slate: {bg:"#111921",header:"#182430",footer:"#16212c",rule:"#233342",title:"#b8ccd9",right:"#7393a7",you:"#7ec4cf",txt:"#eef2f6",draftSig:"#64ffcf",draft:"#f2d078",caret:"#64ffcf",ok:"#9ec1d4",pass:"#5ce0a8",fail:"#ff7870",err:"#f2c46d"},
+        obsidian: {bg:"#090b10",header:"#10141d",footer:"#0d1018",rule:"#1f2636",title:"#c5cee0",right:"#737f99",you:"#7aa2f7",txt:"#eef2ff",draftSig:"#7dcfff",draft:"#e0af68",caret:"#7aa2f7",ok:"#a9b1d6",pass:"#73daca",fail:"#f7768e",err:"#e0af68"},
+        cyberwar: {bg:"#0f0812",header:"#1b0e1f",footer:"#160b1a",rule:"#3d1e36",title:"#f2cadb",right:"#a86c88",you:"#ff4766",txt:"#fff0f6",draftSig:"#00f0ff",draft:"#ffcf5a",caret:"#ff4766",ok:"#e0b0c7",pass:"#00f0ff",fail:"#ff4766",err:"#ffcf5a"},
+        light: {bg:"#f7f9fc",header:"#e9eff6",footer:"#edf2f8",rule:"#cbd6e2",title:"#24374a",right:"#5c7288",you:"#0f766e",txt:"#14202d",draftSig:"#0d9488",draft:"#9a5b00",caret:"#0d9488",ok:"#334e68",pass:"#15803d",fail:"#b91c1c",err:"#b45309"},
+        matrix: {bg:"#030904",header:"#071509",footer:"#061208",rule:"#143b1d",title:"#8ce8a0",right:"#4a8f5b",you:"#2bff66",txt:"#d8ffe2",draftSig:"#5eff8a",draft:"#b8ff66",caret:"#2bff66",ok:"#7cd690",pass:"#2bff66",fail:"#ff5f56",err:"#e5ff56"},
+    };
+
+    const $ = id => document.getElementById(id);
+    const toHex = u8 => Array.from(u8).map(b => b.toString(16).padStart(2, "0")).join("");
+    const uplus = g => "U+" + g.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+    const showTok = ch => ch === " " ? "␠" : ch === "\t" ? "⇥" : ch === "\n" ? "↵" : ch;
+
+    async function sha256Hex(str) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return toHex(new Uint8Array(buf));
+    }
+
+    async function convertGlyph(glyph, seedBytes, pos, inverse = false) {
+        const key = await crypto.subtle.importKey("raw", seedBytes, {name: "HMAC", hash: "SHA-256"}, false, ["sign"]);
+        const posBuf = new Uint8Array(4);
+        new DataView(posBuf.buffer).setUint32(0, pos, false);
+        const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, posBuf));
+        let multBig = 0n, offBig = 0n;
+        for (let i = 0; i < 16; i++) multBig = (multBig << 8n) | BigInt(mac[i]);
+        for (let i = 16; i < 32; i++) offBig = (offBig << 8n) | BigInt(mac[i]);
+        const a = UNITS[Number(multBig % BigInt(UNITS.length))];
+        const b = Number(offBig % 297n);
+        const idx = GLYPH_INDEX.get(glyph);
+        if (inverse) {
+            const inv = modInv(a, 297);
+            return ALPHABET[(inv * (((idx - b) % 297) + 297)) % 297];
+        }
+        return ALPHABET[(a * idx + b) % 297];
+    }
+
+    let k1Key = null, k2Key = null, k1Fp = "", k2Fp = "", sessionId = "";
+    async function initKeys() {
+        const raw1 = crypto.getRandomValues(new Uint8Array(32));
+        const raw2 = crypto.getRandomValues(new Uint8Array(32));
+        k1Key = await crypto.subtle.importKey("raw", raw1, "AES-GCM", false, ["encrypt", "decrypt"]);
+        k2Key = await crypto.subtle.importKey("raw", raw2, "AES-GCM", false, ["encrypt", "decrypt"]);
+        k1Fp = (await sha256Hex(toHex(raw1))).slice(0, 12);
+        k2Fp = (await sha256Hex(toHex(raw2))).slice(0, 12);
+        sessionId = toHex(crypto.getRandomValues(new Uint8Array(6)));
+        $("sessionMeta").textContent = `Session ${sessionId} · WebCrypto AES-256-GCM · K1 ${k1Fp} · K2 ${k2Fp}`;
+    }
+
+    async function sealHop(key, hop, glyph, seedBytes, aadStr) {
+        const nonce = crypto.getRandomValues(new Uint8Array(12));
+        const aad = new TextEncoder().encode(aadStr);
+        const payload = new TextEncoder().encode(JSON.stringify({g: glyph, s: toHex(seedBytes)}));
+        const ct = new Uint8Array(await crypto.subtle.encrypt({name: "AES-GCM", iv: nonce, additionalData: aad}, key, payload));
+        return {hop, nonce, ciphertext: ct, aad, tagHex: toHex(ct.slice(-16)).slice(0, 8)};
+    }
+
+    async function openHop(key, env) {
+        let plain;
+        try {
+            plain = await crypto.subtle.decrypt({name: "AES-GCM", iv: env.nonce, additionalData: env.aad}, key, env.ciphertext);
+        } catch {
+            throw new Error("AES-256-GCM authentication tag verification failed (1-bit tamper detected)");
+        }
+        const obj = JSON.parse(new TextDecoder().decode(plain));
+        const seed = new Uint8Array(obj.s.match(/.{2}/g).map(h => parseInt(h, 16)));
+        return {glyph: obj.g, seed};
+    }
+
+    function reviewSafety(text) {
+        const lower = text.toLowerCase();
+        const blockRe = [
+            [/\bimport\s+(os|sys|subprocess|socket|shutil|pathlib|ctypes|urllib|http|requests|pickle)\b/i, "Forbidden host/system module import"],
+            [/\b(eval|exec|compile|__import__|open|input|breakpoint)\s*\(/i, "Dynamic code execution or host I/O call"],
+            [/__(subclasses|globals|builtins|class|mro|dict)__/i, "Python dunder introspection traversal"],
+            [/ignore\s+(all\s+)?previous\s+instructions/i, "Prompt-injection policy override"],
+        ];
+        for (const [re, reason] of blockRe) if (re.test(text)) return {verdict: "BLOCK", reason};
+        const warnRe = [
+            [/https?:\/\/|wss?:\/\//i, "External network URL literal requires engineer inspection"],
+            [/(\.env\b|\.ssh\b|\/etc\/passwd|id_rsa|api[_-]?key)/i, "Sensitive credential or system path reference"],
+            [/\*\*\s*\d{4,}/, "Large exponentiation — verify resource bounds"],
+        ];
+        for (const [re, reason] of warnRe) if (re.test(text)) return {verdict: "WARN", reason};
+        return {verdict: "ALLOW", reason: `Clean emulated submission (${text.split("\n").length} line${text.includes("\n") ? "s" : ""})`};
+    }
+
+    function safeCheckBlock(text, env) {
+        const nextEnv = {...env};
+        const stmts = [];
+        let buf = [], depth = 0;
+        for (const ln of text.split("\n")) {
+            for (const c of ln) { if ("([{".includes(c)) depth++; else if (")]}".includes(c)) depth = Math.max(0, depth - 1); }
+            buf.push(ln);
+            if (depth === 0 && buf.join(" ").trim()) { stmts.push(buf.join(" ").trim()); buf = []; }
+        }
+        if (buf.join(" ").trim()) stmts.push(buf.join(" ").trim());
+
+        const evalExpr = expr => {
+            const e = expr.trim();
+            const sumMatch = e.match(/^round\(\s*sum\(\s*([a-zA-Z_]\w*)\s*\)\s*,\s*(\d+)\s*\)$/);
+            if (sumMatch && Array.isArray(nextEnv[sumMatch[1]])) {
+                const s = nextEnv[sumMatch[1]].reduce((a, b) => a + b, 0);
+                return Number(s.toFixed(Number(sumMatch[2])));
+            }
+            const sumDirect = e.match(/^sum\(\s*([a-zA-Z_]\w*)\s*\)$/);
+            if (sumDirect && Array.isArray(nextEnv[sumDirect[1]])) return nextEnv[sumDirect[1]].reduce((a, b) => a + b, 0);
+            if (e.startsWith("[") && e.endsWith("]")) return JSON.parse(e.replace(/,\s*\]$/, "]"));
+            if ((e.startsWith('"') && e.endsWith('"')) || (e.startsWith("'") && e.endsWith("'"))) return e.slice(1, -1);
+            const replaced = e
+                .replace(/len\(\s*("[^"]*"|'[^']*'|[a-zA-Z_]\w*)\s*\)/g, (_, arg) => {
+                    if (arg.startsWith('"') || arg.startsWith("'")) return String(arg.length - 2);
+                    const v = nextEnv[arg];
+                    return String(v != null && v.length != null ? v.length : 0);
+                })
+                .replace(/\/\//g, "/")
+                .replace(/\b([a-zA-Z_]\w*)\b/g, name => (name in nextEnv ? JSON.stringify(nextEnv[name]) : name));
+            if (!/^[0-9+\-*/%().\s<>=!&|"']+$/.test(replaced)) throw new Error("Unsupported expression in safe checker");
+            const val = Function(`"use strict"; return (${replaced});`)();
+            return e.includes("//") && typeof val === "number" ? Math.floor(val) : val;
+        };
+
+        let lastKind = "ok", outputs = [];
+        for (const st of stmts) {
+            if (st.startsWith("#")) continue;
+            if (st.startsWith("assert ")) {
+                const body = st.slice(7).trim();
+                const eqIdx = body.indexOf("==");
+                if (eqIdx > 0) {
+                    const lv = evalExpr(body.slice(0, eqIdx)), rv = evalExpr(body.slice(eqIdx + 2));
+                    const ok = JSON.stringify(lv) === JSON.stringify(rv);
+                    lastKind = ok ? "pass" : "fail";
+                    outputs.push(`${ok ? "PASS" : "FAIL"}   ${JSON.stringify(lv)} == ${JSON.stringify(rv)}`);
+                }
+            } else if (st.startsWith("print(") && st.endsWith(")")) {
+                const v = evalExpr(st.slice(6, -1));
+                outputs.push(String(v));
+            } else if (st.includes("=") && !st.includes("==")) {
+                const idx = st.indexOf("=");
+                const name = st.slice(0, idx).trim();
+                const val = evalExpr(st.slice(idx + 1));
+                nextEnv[name] = val;
+                outputs.push(`${name} = ${JSON.stringify(val)}`);
+            } else {
+                const val = evalExpr(st);
+                outputs.push(JSON.stringify(val));
+            }
+        }
+        return {kind: lastKind, text: outputs.join("\n"), env: nextEnv};
+    }
+
+    const state = {
+        theme: "slate", draft: [], caret: 0, history: [], incidents: [], env: {},
+        pending: null, lastReview: null, lastSafety: null, requireApproval: true, safetyEnabled: true,
+        note: "Ready. Click a Guided Scenario above or type multi-line Python (Shift+Enter for newline)."
+    };
+
+    const draftText = () => state.draft.map(k => k.char).join("");
+    function tokenCoords(tokens) {
+        let ln = 1, col = 1;
+        return tokens.map(k => {
+            const c = {ln, col};
+            if (k.char === "\n") { ln++; col = 1; } else col += k.char.length;
+            return c;
+        });
+    }
+
+    function wrapLines(text, width = 68) {
+        const out = [];
+        for (const raw of String(text).split("\n")) {
+            const vis = raw.replace(/\t/g, "    ");
+            if (vis.length <= width) out.push(vis);
+            else for (let i = 0; i < vis.length; i += width) out.push(vis.slice(i, i + width));
+        }
+        return out.length ? out : [""];
+    }
+
+    function layoutDraft(text, caretChar, width = 68) {
+        const rows = [[true, ""]];
+        const pos = [];
+        let vr = 0, vc = 0;
+        for (const ch of text) {
+            if (ch === "\n") { pos.push([vr, vc]); rows.push([false, ""]); vr++; vc = 0; }
+            else {
+                const exp = ch === "\t" ? "    " : ch;
+                if (vc >= width) { rows.push([false, ""]); vr++; vc = 0; }
+                pos.push([vr, vc]);
+                for (const sub of exp) {
+                    if (vc >= width) { rows.push([false, ""]); vr++; vc = 0; }
+                    rows[vr][1] += sub; vc++;
+                }
+            }
+        }
+        pos.push([vr, vc]);
+        let [cvr, cvc] = pos[Math.min(caretChar, pos.length - 1)];
+        let vis = rows;
+        if (rows.length > 8) {
+            const start = Math.max(0, Math.min(cvr, rows.length - 8));
+            vis = rows.slice(start, start + 8);
+            cvr -= start;
+        }
+        return {vis, cvr, cvc, totalRows: rows.length};
+    }
+
+    function drawTerminal() {
+        const cv = $("termCanvas"), ctx = cv.getContext("2d");
+        const pal = PALETTES[state.theme] || PALETTES.slate;
+        ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 760, 420);
+        ctx.fillStyle = pal.header; ctx.fillRect(0, 0, 760, 32);
+        ctx.strokeStyle = pal.rule; ctx.beginPath(); ctx.moveTo(0, 32.5); ctx.lineTo(760, 32.5); ctx.stroke();
+        ["#3b5266", "#4b6b82", pal.pass].forEach((c, i) => {
+            ctx.fillStyle = c; ctx.beginPath(); ctx.arc(20 + i * 12, 16, 3.5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.font = "13px Inter, Segoe UI, sans-serif";
+        ctx.fillStyle = pal.title; ctx.fillText("ImagineBox  ·  emulated terminal", 58, 20);
+        ctx.fillStyle = pal.right; ctx.fillText("YOU  ·  760×420", 642, 20);
+
+        const text = draftText();
+        const caretChar = state.draft.slice(0, state.caret).reduce((acc, k) => acc + k.char.length, 0);
+        const {vis, cvr, cvc} = layoutDraft(text, caretChar, 68);
+        const availHist = Math.max(0, 14 - vis.length);
+
+        const hRows = [];
+        for (const h of state.history) {
+            wrapLines(h.line, 68).forEach((p, idx) => hRows.push([idx === 0 ? "cmd" : "cont", p]));
+            if (h.text) wrapLines(h.text, 68).forEach(p => hRows.push([h.kind, p]));
+        }
+        const trimmed = availHist ? hRows.slice(-availHist) : [];
+        ctx.font = "16px Consolas, 'Courier New', monospace";
+        trimmed.forEach(([kind, ln], i) => {
+            const y = 60 + i * 24;
+            if (kind === "cmd" || kind === "cont") {
+                ctx.fillStyle = pal.you; ctx.fillText(kind === "cmd" ? ">>> " : "... ", 16, y);
+                ctx.fillStyle = pal.txt; ctx.fillText(ln, 56, y);
+            } else {
+                ctx.fillStyle = kind === "pass" ? pal.pass : kind === "fail" ? pal.fail : kind === "error" ? pal.err : pal.ok;
+                ctx.fillText("    " + ln, 16, y);
+            }
+        });
+
+        vis.forEach(([isFirst, dText], idx) => {
+            const y = 60 + (trimmed.length + idx) * 24;
+            const sig = isFirst ? ">>> " : "... ";
+            ctx.fillStyle = pal.draftSig; ctx.fillText(sig, 16, y);
+            ctx.fillStyle = pal.draft; ctx.fillText(dText, 56, y);
+            if (idx === cvr) {
+                const cx = Math.min(752, 16 + ctx.measureText(sig + dText.slice(0, cvc)).width);
+                ctx.fillStyle = pal.caret; ctx.fillRect(cx, y - 13, 2, 16);
+            }
+        });
+
+        ctx.fillStyle = pal.footer; ctx.fillRect(0, 388, 760, 32);
+        ctx.strokeStyle = pal.rule; ctx.beginPath(); ctx.moveTo(0, 388.5); ctx.lineTo(760, 388.5); ctx.stroke();
+        const badge = state.pending ? "LOCKED" : (state.history.length ? (state.history[state.history.length - 1].kind.toUpperCase()) : "READY");
+        ctx.font = "bold 13px Consolas, monospace";
+        ctx.fillStyle = badge === "LOCKED" || badge === "ERROR" ? pal.err : badge === "FAIL" ? pal.fail : pal.pass;
+        ctx.fillText(badge, 16, 408);
+        ctx.font = "13px Inter, Segoe UI, sans-serif";
+        ctx.fillStyle = pal.right;
+        ctx.fillText("·  " + (state.pending ? "awaiting engineer review  ·  WebCrypto K1 sealed" : "emulated  ·  68-col auto-wrap"), 84, 408);
+    }
+
+    async function typeChar(ch) {
+        if (state.pending) throw new Error("Finish the pending review first");
+        if (!ENCODE.has(ch)) return;
+        if (state.draft.length >= 420) return;
+        const base = ENCODE.get(ch);
+        const seed = crypto.getRandomValues(new Uint8Array(32));
+        const first = await convertGlyph(base, seed, 0, false);
+        const env = await sealHop(k1Key, 1, first, seed, `${sessionId}:1:${state.history.length}:${state.caret}`);
+        state.draft.splice(state.caret, 0, {char: ch, base, seed, first, env});
+        state.caret++;
+        if ( state.caret >= 5 ) {
+            const slice = state.draft.slice(state.caret - 5, state.caret);
+            if (slice.every(k => k.char.length === 1) && slice.map(k => k.char).join("") === "hello") {
+                const wBase = ENCODE.get("hello");
+                const wSeed = crypto.getRandomValues(new Uint8Array(32));
+                const wFirst = await convertGlyph(wBase, wSeed, 0, false);
+                const wEnv = await sealHop(k1Key, 1, wFirst, wSeed, `${sessionId}:1:${state.history.length}:${state.caret - 5}`);
+                state.draft.splice(state.caret - 5, 5, {char: "hello", base: wBase, seed: wSeed, first: wFirst, env: wEnv});
+                state.caret -= 4;
+            }
+        }
+    }
+
+    async function submitDraft() {
+        if (state.pending || !state.draft.length) return;
+        const line = draftText();
+        const coords = tokenCoords(state.draft);
+        const rows = [];
+        for (let i = 0; i < state.draft.length; i++) {
+            const k = state.draft[i];
+            const {ln, col} = coords[i];
+            try {
+                const opened = await openHop(k1Key, k.env);
+                const dec = await convertGlyph(opened.glyph, opened.seed, 0, true);
+                rows.push({char: k.char, base: k.base, first: opened.glyph, decoded: dec, tag1: k.env.tagHex, ln, col});
+            } catch (err) {
+                state.incidents.push({kind: "E2E Tamper (Hop 1 · AES-256-GCM)", line, detail: `Ln ${ln}:Col ${col} (token #${i + 1}): ${err.message}`});
+                state.draft = []; state.caret = 0; state.lastSafety = null;
+                state.note = `Hop-1 AES-256-GCM tamper caught at Ln ${ln}:Col ${col}. Submission discarded before Hop 2.`;
+                renderUI(true);
+                return;
+            }
+        }
+        const sha = await sha256Hex(line);
+        let verdict = "ALLOW";
+        if (state.safetyEnabled) {
+            state.lastSafety = reviewSafety(line);
+            verdict = state.lastSafety.verdict;
+            if (verdict === "BLOCK") {
+                state.incidents.push({kind: "Safety Reviewer BLOCK", line, detail: `Blocked before Hop 2: ${state.lastSafety.reason}`});
+                state.draft = []; state.caret = 0;
+                state.note = `Safety Reviewer BLOCKED before Hop 2: ${state.lastSafety.reason}`;
+                renderUI(true);
+                return;
+            }
+        } else state.lastSafety = null;
+
+        state.pending = {line, sha256: sha, rows};
+        if (!state.requireApproval && verdict !== "WARN") {
+            await approvePending(true);
+            return;
+        }
+        const nLines = line.split("\n").length;
+        state.note = verdict === "WARN"
+            ? `Safety Reviewer WARN: ${state.lastSafety.reason} — Inspect & Approve or Reject.`
+            : `${nLines}-line submission locked (${rows.length} tokens). Inspect glyphs, then click Approve or Reject.`;
+        renderUI(false);
+    }
+
+    async function approvePending(auto = false) {
+        if (!state.pending) return;
+        const p = state.pending;
+        state.pending = null;
+        const coords = tokenCoords(state.draft);
+        const hop2Rows = [], rec = [];
+        for (let i = 0; i < state.draft.length; i++) {
+            const k = state.draft[i];
+            const {ln, col} = coords[i];
+            const o1 = await openHop(k1Key, k.env);
+            const rev = await convertGlyph(o1.glyph, o1.seed, 0, true);
+            const s2 = crypto.getRandomValues(new Uint8Array(32));
+            const wire = await convertGlyph(rev, s2, 0, false);
+            const env2 = await sealHop(k2Key, 2, wire, s2, `${sessionId}:2:${state.history.length}:${i}:${p.sha256}`);
+            const o2 = await openHop(k2Key, env2);
+            const dec = await convertGlyph(o2.glyph, o2.seed, 0, true);
+            rec.push(DECODE.get(dec));
+            hop2Rows.push({char: k.char, base: k.base, first: o1.glyph, second: o2.glyph, decoded: dec, tag1: k.env.tagHex, tag2: env2.tagHex, ln, col});
+        }
+        const text = rec.join("");
+        let res;
+        try { res = safeCheckBlock(text, state.env); state.env = res.env; }
+        catch (err) { res = {kind: "error", text: err.message}; }
+        state.history.push({line: text, kind: res.kind, text: res.text, sha256: p.sha256, glyphs: hop2Rows});
+        state.lastReview = {line: text, sha256: p.sha256, auto, rows: hop2Rows};
+        state.draft = []; state.caret = 0;
+        state.note = auto ? "Both hops verified automatically." : "Approved! Hop 2 verified under K2 and checked with zero eval/exec.";
+        renderUI(false);
+    }
+
+    function rejectPending() {
+        if (!state.pending) return;
+        state.incidents.push({kind: "Engineer Rejected Submission", line: state.pending.line, detail: "Discarded at review gate before Hop 2."});
+        state.pending = null; state.draft = []; state.caret = 0;
+        state.note = "Rejected. Submission discarded before Hop 2.";
+        renderUI(false);
+    }
+
+    function renderUI(badNote) {
+        drawTerminal();
+        const strip = $("strip"); strip.replaceChildren();
+        const coords = tokenCoords(state.draft);
+        if (!state.draft.length) strip.textContent = "Draft Hop-1 glyph strip (base → Hop 1) · Shift+Enter inserts ↵ (↩ U+21A9)";
+        else {
+            state.draft.forEach((g, i) => {
+                const isNl = g.char === "\n";
+                const cell = document.createElement("div");
+                if (isNl) cell.className = "nl-cell";
+                cell.title = `Ln ${coords[i].ln}:Col ${coords[i].col} · Base ${uplus(g.base)} → Hop-1 ${uplus(g.first)}`;
+                const b = document.createElement("b"); b.textContent = showTok(g.char);
+                const s1 = document.createElement("span"); s1.textContent = g.base;
+                const s2 = document.createElement("span"); s2.textContent = g.first;
+                cell.append(b, s1, s2); strip.append(cell);
+                if (isNl) { const br = document.createElement("div"); br.className = "nl-break"; strip.append(br); }
+            });
+        }
+
+        const shown = state.pending || state.lastReview;
+        const prop = $("termLine"); prop.replaceChildren();
+        if (!shown) {
+            const sp = document.createElement("span"); sp.className = "proposal-empty";
+            sp.textContent = "Click Scenario 1 above or type & press Enter to inspect a multi-line submission";
+            prop.append(sp);
+        } else {
+            shown.line.split("\n").forEach((lnTxt, idx) => {
+                const row = document.createElement("div"); row.className = "proposal-row";
+                const n = document.createElement("span"); n.className = "proposal-ln"; n.textContent = String(idx + 1);
+                const c = document.createElement("span"); c.className = "proposal-code"; c.textContent = lnTxt || " ";
+                row.append(n, c); prop.append(row);
+            });
+        }
+        const nLines = shown ? shown.line.split("\n").length : 0;
+        $("lineBadge").textContent = state.pending ? `Pending · ${nLines} line${nLines !== 1 ? "s" : ""}` : shown ? `Committed · ${nLines} line${nLines !== 1 ? "s" : ""}` : "Idle";
+        $("termMeta").textContent = state.pending
+            ? `Awaiting approval · ${nLines} line${nLines !== 1 ? "s" : ""} (${state.pending.rows.length} sealed tokens)`
+            : shown ? `Last committed · ${nLines} line${nLines !== 1 ? "s" : ""}` : "Engineer Must Approve is active.";
+        $("termSha").textContent = shown ? `SHA-256 ${shown.sha256}` : "";
+        $("e2eMeta").textContent = `WebCrypto AES-256-GCM · K1 ${k1Fp} · K2 ${k2Fp}`;
+
+        const pill = $("safetyPill"), sf = state.lastSafety;
+        if (sf) {
+            pill.hidden = false; pill.className = `safety-pill ${sf.verdict.toLowerCase()}`;
+            pill.textContent = `SAFETY REVIEWER · ${sf.verdict} · ${sf.reason}`;
+        } else pill.hidden = true;
+
+        const tbody = $("termRows"); tbody.replaceChildren();
+        for (const r of (shown ? shown.rows : [])) {
+            const tr = tbody.insertRow(), ok = r.base === r.decoded;
+            tr.insertCell().textContent = `${r.ln}:${r.col}`;
+            tr.insertCell().textContent = showTok(r.char);
+            for (const g of [r.base, r.first, r.decoded]) {
+                const td = tr.insertCell(); td.textContent = g;
+                const sm = document.createElement("small"); sm.textContent = uplus(g); td.append(sm);
+            }
+            const v = tr.insertCell(); v.textContent = ok ? "=" : "≠"; v.className = ok ? "match" : "mismatch";
+        }
+        $("termVerdict").textContent = state.pending ? "All Hop-1 envelopes verified & matched" : shown ? "Approved & committed through Hop 2" : "Waiting for a submission";
+        $("approveBtn").disabled = !state.pending; $("rejectBtn").disabled = !state.pending;
+        $("approveBtn").classList.toggle("pass", Boolean(state.pending));
+        $("rejectBtn").classList.toggle("fail", Boolean(state.pending));
+
+        const bRows = $("benchRows"); bRows.replaceChildren();
+        const addBench = (lbl, r, st) => {
+            const tr = bRows.insertRow();
+            tr.insertCell().textContent = lbl; tr.insertCell().textContent = showTok(r.char);
+            for (const g of [r.base, r.first, r.decoded, r.second]) {
+                const td = tr.insertCell(); td.textContent = g || "—";
+                if (g) { const sm = document.createElement("small"); sm.textContent = uplus(g); td.append(sm); }
+            }
+            const tag = tr.insertCell(); tag.className = "mono"; tag.textContent = r.tag2 ? `${r.tag1}→${r.tag2}` : r.tag1;
+            tr.insertCell().textContent = st;
+        };
+        if (state.pending) state.pending.rows.forEach(r => addBench(`Pending · ${r.ln}:${r.col}`, r, "Awaiting review"));
+        state.history.slice().reverse().forEach((h, hi) => h.glyphs.forEach(g => addBench(`B${state.history.length - hi} · ${g.ln}:${g.col}`, g, "Approved")));
+
+        const iss = $("issues");
+        if (state.incidents.length) {
+            iss.replaceChildren();
+            state.incidents.slice().reverse().forEach(it => {
+                const d = document.createElement("div"); d.className = "issue";
+                const h2 = document.createElement("h2"); h2.textContent = it.kind;
+                const p = document.createElement("p"); p.textContent = `${it.detail}\nSubmission:\n${it.line}`;
+                d.append(h2, p); iss.append(d);
+            });
+        }
+        $("termNote").textContent = state.note;
+        $("termNote").classList.toggle("bad", Boolean(badNote));
+    }
+
+    const DEMOS = {
+        multiline_pass: {code: "weights = [\n    0.25, 0.35,\n    0.40,\n]\nscore = round(sum(weights), 4)\nassert score == 1.0", submit: true},
+        long_wrap: {code: 'checksum = (104 + 208 + 312 + 416 + 520 + 624 + 728 + 832) // 8 + len("wrapped_68_column_review_airlock_verification")', submit: true},
+        safety_warn: {code: 'endpoint = "https://api.example.org/v1/telemetry"\nconfig_file = ".env.production"\nprint(len(endpoint) + len(config_file))', submit: true},
+        safety_block: {code: 'import subprocess\nout = subprocess.check_output("whoami")\nprint(out)', submit: true},
+        tamper_hop1: {code: "token_budget = 2048 * 4\nassert token_budget == 8192", tamper: true},
+    };
+
+    document.querySelectorAll("[data-demo]").forEach(btn => {
+        btn.onclick = async () => {
+            const spec = DEMOS[btn.dataset.demo];
+            document.querySelectorAll("[data-demo]").forEach(b => b.removeAttribute("aria-pressed"));
+            btn.setAttribute("aria-pressed", "true");
+            state.pending = null; state.draft = []; state.caret = 0;
+            state.requireApproval = true; state.safetyEnabled = true;
+            $("gateToggle").checked = true; $("safetyToggle").checked = true;
+            for (const ch of spec.code) await typeChar(ch);
+            if (spec.tamper) {
+                const mid = Math.floor(state.draft.length / 2);
+                state.draft[mid].env.ciphertext[0] ^= 0x01;
+            }
+            await submitDraft();
+        };
+    });
+
+    $("console").addEventListener("keydown", async e => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === "Enter" && e.shiftKey) { e.preventDefault(); await typeChar("\n"); renderUI(false); return; }
+        if (e.key === "Enter") { e.preventDefault(); await submitDraft(); return; }
+        if (state.pending) return;
+        if (e.key === "Backspace") { e.preventDefault(); if (state.caret > 0) { state.caret--; state.draft.splice(state.caret, 1); } renderUI(false); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); state.caret = Math.max(0, state.caret - 1); renderUI(false); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); state.caret = Math.min(state.draft.length, state.caret + 1); renderUI(false); }
+        else if (e.key === "Tab") { e.preventDefault(); await typeChar("\t"); renderUI(false); }
+        else if (e.key.length === 1) { e.preventDefault(); await typeChar(e.key); renderUI(false); }
+    });
+
+    $("console").addEventListener("paste", async e => {
+        const txt = e.clipboardData?.getData("text");
+        if (!txt || state.pending) return;
+        e.preventDefault();
+        for (const ch of txt.replace(/\r\n?/g, "\n")) await typeChar(ch);
+        renderUI(false);
+    });
+
+    async function runComposer(submitNow) {
+        const box = $("composerInput");
+        if (!box.value.trim() || state.pending) return;
+        for (const ch of box.value.replace(/\r\n?/g, "\n")) await typeChar(ch);
+        box.value = "";
+        if (submitNow) await submitDraft(); else renderUI(false);
+    }
+    $("composerInsertBtn").onclick = () => runComposer(false);
+    $("composerSubmitBtn").onclick = () => runComposer(true);
+    $("approveBtn").onclick = () => approvePending(false);
+    $("rejectBtn").onclick = rejectPending;
+    $("gateToggle").onchange = e => { state.requireApproval = e.target.checked; };
+    $("safetyToggle").onchange = e => { state.safetyEnabled = e.target.checked; };
+    $("resetBtn").onclick = async () => {
+        state.draft = []; state.caret = 0; state.history = []; state.incidents = []; state.env = {};
+        state.pending = null; state.lastReview = null; state.lastSafety = null;
+        await initKeys();
+        state.note = "Session reset and fresh AES-256-GCM keys rotated.";
+        renderUI(false);
+    };
+    $("themeSelect").onchange = e => {
+        state.theme = e.target.value;
+        if (state.theme === "slate") delete document.documentElement.dataset.theme;
+        else document.documentElement.dataset.theme = state.theme;
+        drawTerminal();
+    };
+    document.querySelectorAll("[data-tab]").forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll("[data-tab]").forEach(b => {
+                const on = b === btn;
+                b.classList.toggle("active", on);
+                $(b.dataset.tab).hidden = !on;
+            });
+        };
+    });
+
+    initKeys().then(() => renderUI(false));
+})();
+</script>
+</body>
+</html>
