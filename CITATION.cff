@@ -5,6 +5,10 @@ type: software
 authors:
   - family-names: "Latrous"
     given-names: "Adam"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0000-0051-1220"
+version: "0.1.0-review"
+doi: "10.5281/zenodo.24918611"
 repository-code: "https://github.com/fantahub/ImagineBox"
 url: "https://fantahub.github.io/ImagineBox/"
 license: MIT
