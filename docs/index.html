@@ -569,7 +569,7 @@ td small{display:block;font:10.5px Consolas,monospace;color:var(--dim)}
                 ctx.fillStyle = pal.txt; ctx.fillText(ln, 56, y);
             } else {
                 ctx.fillStyle = kind === "pass" ? pal.pass : kind === "fail" ? pal.fail : kind === "error" ? pal.err : pal.ok;
-                ctx.fillText("    " + ln, 16, y);
+                ctx.fillText(ln, 56, y);
             }
         });
 
@@ -579,7 +579,7 @@ td small{display:block;font:10.5px Consolas,monospace;color:var(--dim)}
             ctx.fillStyle = pal.draftSig; ctx.fillText(sig, 16, y);
             ctx.fillStyle = pal.draft; ctx.fillText(dText, 56, y);
             if (idx === cvr) {
-                const cx = Math.min(752, 16 + ctx.measureText(sig + dText.slice(0, cvc)).width);
+                const cx = Math.min(752, 56 + ctx.measureText(dText.slice(0, cvc)).width);
                 ctx.fillStyle = pal.caret; ctx.fillRect(cx, y - 13, 2, 16);
             }
         });
@@ -760,7 +760,11 @@ td small{display:block;font:10.5px Consolas,monospace;color:var(--dim)}
             }
             const v = tr.insertCell(); v.textContent = ok ? "=" : "≠"; v.className = ok ? "match" : "mismatch";
         }
-        $("termVerdict").textContent = state.pending ? "All Hop-1 envelopes verified & matched" : shown ? "Approved & committed through Hop 2" : "Waiting for a submission";
+        $("termVerdict").textContent = state.pending
+            ? "All Hop-1 envelopes verified & matched"
+            : badNote ? "Blocked / discarded before Hop 2"
+            : shown ? "Approved & committed through Hop 2"
+            : "Waiting for a submission";
         $("approveBtn").disabled = !state.pending; $("rejectBtn").disabled = !state.pending;
         $("approveBtn").classList.toggle("pass", Boolean(state.pending));
         $("rejectBtn").classList.toggle("fail", Boolean(state.pending));
