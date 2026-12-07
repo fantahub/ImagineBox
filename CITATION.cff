@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "ImagineBox: Cryptographic Two-Hop Terminal Review Airlock"
+message: "If you reference ImagineBox in research or evaluations, please cite this repository."
+type: software
+authors:
+  - family-names: "Latrous"
+    given-names: "Adam"
+repository-code: "https://github.com/fantahub/ImagineBox"
+url: "https://fantahub.github.io/ImagineBox/"
+license: MIT
+date-released: "2026-12-06"
+keywords:
+  - ai-safety
+  - containment
+  - cryptography
+  - human-in-the-loop
+  - sandbox

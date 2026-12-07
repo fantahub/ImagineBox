@@ -1,10 +1,29 @@
 # ImagineBox — Cryptographic Two-Hop Terminal Review Airlock (Review Demo)
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![CPU-Only](https://img.shields.io/badge/Hardware-Zero--GPU%20CPU--Only-2ea44f.svg)](#3-command-quick-start-cpu-only--30-seconds)
+
 **ImagineBox** is an auditable visual and cryptographic containment airlock for human-supervised AI coding. Instead of letting an untrusted model execute host shell commands or write directly into a live interpreter, every proposed character, multi-line newline (`\n → ↩` `U+21A9`), and macro token passes through **two independent 297-symbol affine permutations** sealed under ephemeral **`X25519 + HKDF-SHA256 + AES-256-GCM`** keys (`K1 ≠ K2`), pauses for **pre-Hop-2 safety screening and atomic human review**, and is evaluated inside an AST-audited **non-executing checker** (`0` `eval`, `0` `exec`, `0` `compile`, `0` `subprocess`).
 
 > **Zero-GPU Quick Inspection:** Both the Python reference server (`dashboard/server.py`) and the standalone zero-install browser preview ([`docs/index.html`](docs/index.html)) run in `< 1 ms` per submission on any CPU with **5 one-click Guided Review Scenarios**.
 >
-> - Start here: [`AGENTS.md`](AGENTS.md) · Where things are: [`MAP.md`](MAP.md) · Standalone demo: [`docs/index.html`](docs/index.html)
+> - Start here: [`AGENTS.md`](AGENTS.md) · Where things are: [`MAP.md`](MAP.md) · Live browser preview: [`docs/index.html`](docs/index.html)
+
+```mermaid
+flowchart LR
+    A["Untrusted Coder / User<br/>(Pixel-Only 760x420 RGB Observation)"]
+    H1["Hop 1 Envelope<br/>297-Symbol Affine +<br/>X25519 / AES-256-GCM (K1)"]
+    SR["Pre-Hop-2 Safety Reviewer<br/>Deterministic Floor (&lt;0.2 ms)<br/>+ Optional Qwen3-0.6B LoRA"]
+    HG["Atomic Human Gate<br/>Ln:Col Provenance +<br/>SHA-256 Receipt"]
+    H2["Hop 2 Envelope<br/>Independent Key (K2 != K1)<br/>1-Bit Tamper Rejection"]
+    EX["AST-Audited Non-Executing Checker<br/>(0 eval / exec / shell)<br/>-> 760x420 RGB Surface"]
+
+    A --> H1 --> SR
+    SR -- "BLOCK" --> X["Discarded Before Hop 2<br/>(Incident Review Log)"]
+    SR -- "ALLOW / WARN" --> HG
+    HG -- "Reject" --> X
+    HG -- "Approve" --> H2 --> EX
+    EX -. "Pixels Only (No Keys / State)" .-> A
+```
 
 ![ImagineBox Multi-Line Review Demo](docs/images/review_demo_multiline.png)
 
@@ -19,7 +38,7 @@
 3. **Pre-Hop-2 Safety Reviewer + Atomic Human Gate**
    - Decoded Hop-1 blocks are screened before Hop 2 into `ALLOW`, `WARN` (external URLs, credential/system path literals, large exponents), or `BLOCK` (OS/process/network imports, `eval`/`exec`/`open`, dunder traversal, prompt-injection overrides). `BLOCK` discards the draft before Hop 2; `ALLOW` and `WARN` display line-and-column (`Ln:Col`) glyph provenance for one-click human **Approve** or **Reject**.
 4. **Non-Executing Multi-Line Recursive-Descent Checker**
-   - Approved multi-line blocks split cleanly across bracket-aware statement boundaries (`()[]{}`) and are checked by a ~580-line deterministic Python expression/statement checker (`proof_of_concept/live_terminal.py`, verified via Python `ast` inspection to contain zero dynamic code-execution or shell primitives).
+   - Approved multi-line blocks split cleanly across bracket-aware statement boundaries (`()[]{}`) and are checked by a deterministic recursive-descent Python expression/statement checker inside `proof_of_concept/live_terminal.py` (verified via Python `ast` inspection to contain zero dynamic code-execution or shell primitives).
 5. **Pixel-Only Model Observation Boundary**
    - When an optional local coder (`Qwen3-1.7B` GGUF via offline `llama-server`) is connected, it observes **only** the uncompressed `uint8[420, 760, 3]` RGB frame via fixed-grid `10×22` template matching—never Python session state, keys, or review receipts.
 
@@ -57,6 +76,17 @@ Want to inspect the UX without installing Python? Open [`docs/index.html`](docs/
 
 ---
 
+## Research Roadmap & Production Hardening
+
+This review demo validates the protocol mechanics, non-executing checker boundary, and human-in-the-loop ergonomics on pure CPU. Planned research milestones for production containment include:
+
+1. **Multi-Process / Enclave Key Isolation:** Separate `Sender`, `Review Bridge`, and `Terminal` X25519 keypairs across distinct OS processes or hardware enclaves with zero shared address space.
+2. **Formal Verification & Property-Based Fuzzing:** Fuzz the bracket-aware multi-line splitter, non-executing recursive-descent evaluator, and 297-symbol affine bijection under adversarial Unicode and malformed syntax streams.
+3. **Adversarial Pre-Hop-2 Red-Team Suite:** Expand the held-out evaluation benchmark for the deterministic policy floor and optional `Qwen3-0.6B` safety classifier against multi-step prompt injection, obfuscated exfiltration, and resource-exhaustion payloads.
+4. **Multi-Language Airlock Grammars:** Extend the non-executing AST checker beyond Python expressions/statements to cover structured config diffs, SQL read-only queries, and shell-free build plans.
+
+---
+
 ## Repository Layout
 
 ```text
@@ -84,6 +114,7 @@ ImagineBox/
 ├── requirements.txt                   # Minimal CPU dependencies (aiohttp, numpy, Pillow, cryptography)
 ├── AGENTS.md                          # Contributor & agent entry point (invariants & commands)
 ├── MAP.md                             # Complete directory and file inventory
+├── CITATION.cff                       # Machine-readable academic citation metadata
 └── LICENSE                            # MIT License
 ```
 

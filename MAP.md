@@ -6,7 +6,8 @@ Not listed: `.git/` and `__pycache__/`.
 ## Root
 - `AGENTS.md`: contributor and agent entry point (read order, hard invariants, verification commands)
 - `MAP.md`: this file
-- `README.md`: project overview, threat model, quick start, and guided scenarios
+- `README.md`: project overview, trust-boundary diagram, threat model, quick start, and roadmap
+- `CITATION.cff`: machine-readable academic citation metadata
 - `LICENSE`: MIT License
 - `Open Review Desk.cmd`: Windows convenience launcher for `dashboard/server.py --open`
 - `requirements.txt`: minimal CPU-only Python dependencies (`aiohttp`, `numpy`, `Pillow`, `cryptography`)

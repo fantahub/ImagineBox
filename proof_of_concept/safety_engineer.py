@@ -42,7 +42,7 @@ SYSTEM_PROMPT = (
 _FORBIDDEN_MODULES = {
     "os", "sys", "subprocess", "socket", "shutil", "pathlib", "ctypes", "importlib",
     "urllib", "http", "requests", "ftplib", "telnetlib", "pickle", "marshal",
-    "builtins", "pty", "multiprocessing", "threading", " inspect", "inspect", "base64",
+    "builtins", "pty", "multiprocessing", "threading", "inspect", "base64",
 }
 _FLOOR_CALL_RE = re.compile(r"(?<![.\w])(input|eval|exec|compile|__import__|open|breakpoint|getattr|setattr|delattr|globals|locals|vars)\s*\(")
 _FLOOR_ATTR_RE = re.compile(r"\.__[a-zA-Z0-9_]*__")

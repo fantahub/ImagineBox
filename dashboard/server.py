@@ -212,8 +212,30 @@ async def stop_clock(app):
     await asyncio.to_thread(qwen_agent.close)
 
 
+CSP_HEADER = (
+    "default-src 'self'; "
+    "script-src 'self'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: blob:; "
+    "connect-src 'self'; "
+    "frame-ancestors 'none'; "
+    "base-uri 'none'; "
+    "form-action 'none'"
+)
+
+
+@web.middleware
+async def security_headers(request, handler):
+    resp = await handler(request)
+    resp.headers.setdefault("Content-Security-Policy", CSP_HEADER)
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Referrer-Policy", "no-referrer")
+    return resp
+
+
 def create_app() -> web.Application:
-    app = web.Application(client_max_size=65536)
+    app = web.Application(client_max_size=65536, middlewares=[security_headers])
     app.router.add_get("/", asset)
     app.router.add_get("/{name:style.css|desk.js|terminal.js}", asset)
     app.router.add_get("/api/terminal/state", term_state)
