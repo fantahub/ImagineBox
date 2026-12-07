@@ -1,12 +1,12 @@
 # ImagineBox — Cryptographic Two-Hop Terminal Review Airlock (Review Demo)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24918611.svg)](https://doi.org/10.5281/zenodo.24918611) [![ORCID](https://img.shields.io/badge/ORCID-0009--0000--0051--1220-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0000-0051-1220) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![CPU-Only](https://img.shields.io/badge/Hardware-Zero--GPU%20CPU--Only-2ea44f.svg)](#3-command-quick-start-cpu-only--30-seconds)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24918611.svg)](https://doi.org/10.5281/zenodo.24918611) [![ORCID](https://img.shields.io/badge/ORCID-0009--0000--0051--1220-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0000-0051-1220) [![Hugging Face Spaces](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Live%20Demo-FFD21E)](https://huggingface.co/spaces/Fantasyze/ImagineBox) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![CPU-Only](https://img.shields.io/badge/Hardware-Zero--GPU%20CPU--Only-2ea44f.svg)](#3-command-quick-start-cpu-only--30-seconds)
 
 **ImagineBox** is an auditable visual and cryptographic containment airlock for human-supervised AI coding. Instead of letting an untrusted model execute host shell commands or write directly into a live interpreter, every proposed character, multi-line newline (`\n → ↩` `U+21A9`), and macro token passes through **two independent 297-symbol affine permutations** sealed under ephemeral **`X25519 + HKDF-SHA256 + AES-256-GCM`** keys (`K1 ≠ K2`), pauses for **pre-Hop-2 safety screening and atomic human review**, and is evaluated inside an AST-audited **non-executing checker** (`0` `eval`, `0` `exec`, `0` `compile`, `0` `subprocess`).
 
 > **Zero-GPU Quick Inspection:** Both the Python reference server (`dashboard/server.py`) and the standalone zero-install browser preview ([`docs/index.html`](docs/index.html)) run in `< 1 ms` per submission on any CPU with **5 one-click Guided Review Scenarios**.
 >
-> - Start here: [`AGENTS.md`](AGENTS.md) · Where things are: [`MAP.md`](MAP.md) · Live browser preview: [`docs/index.html`](docs/index.html)
+> - Start here: [`AGENTS.md`](AGENTS.md) · Where things are: [`MAP.md`](MAP.md) · Live browser preview: [GitHub Pages](https://fantahub.github.io/ImagineBox/) · [Hugging Face Space](https://huggingface.co/spaces/Fantasyze/ImagineBox)
 
 ```mermaid
 flowchart LR
