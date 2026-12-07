@@ -38,5 +38,7 @@ Not listed: `.git/` and `__pycache__/`.
 - `docs/`: GitHub Pages / zero-install documentation assets
 - `docs/index.html`: zero-install standalone browser preview (WebCrypto `AES-256-GCM` + `HMAC-SHA256`)
 - `docs/images/`: verified UI captures from the live Review Demo
-- `docs/images/review_demo_multiline.png`: multi-line Review Demo screenshot
-- `docs/images/review_demo_safety.png`: safety containment and tamper rejection screenshot
+- `docs/images/review_demo_multiline.png`: multi-line co-coding Review Demo screenshot (`ALLOW` + 68-col wrap)
+- `docs/images/review_demo_safety.png`: Double Gate `WARN` hold and `Ln:Col` provenance screenshot
+- `docs/images/review_demo_incidents.png`: Incident Review log (`E2E Tamper Hop 1` + `Safety Engineer BLOCK`)
+- `docs/images/review_demo_how_it_works.png`: interactive 5-step HiDPI architecture canvas screenshot

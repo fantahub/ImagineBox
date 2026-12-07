@@ -31,18 +31,30 @@ flowchart LR
 
 ## Key Capabilities in This Review Demo
 
-1. **Multi-Line + 68-Column Auto-Wrapped Airlock**
-   - Supports both **multi-line Python blocks** (`Shift+Enter` / clipboard paste / Multi-Line Composer drawer, encoding `\n` as `↩` `U+21A9` inside the 297-symbol alphabet) and **automatic 68-column soft wrapping** of long lines across the `760×420` RGB terminal (`>>> ` / `... `), the numbered Review proposal box, and the wrapped Hop-1 glyph strip—eliminating horizontal off-screen clipping.
-2. **Dual-Hop Ephemeral `X25519 + HKDF-SHA256 + AES-256-GCM` Transport**
-   - Three independent ephemeral `X25519` keypairs (`Sender`, `Review Bridge`, `Terminal`) derive distinct 256-bit keys (`K1 ≠ K2`) in RAM. Every token carries a fresh 96-bit nonce, 128-bit GCM authentication tag, and position/speaker Associated Data (`AAD`). Any 1-bit tamper in ciphertext, nonce, or column order raises `TamperError` before Hop 2.
-3. **Pre-Hop-2 Safety Reviewer + Atomic Human Gate**
-   - Decoded Hop-1 blocks are screened before Hop 2 into `ALLOW`, `WARN` (external URLs, credential/system path literals, large exponents), or `BLOCK` (OS/process/network imports, `eval`/`exec`/`open`, dunder traversal, prompt-injection overrides). `BLOCK` discards the draft before Hop 2; `ALLOW` and `WARN` display line-and-column (`Ln:Col`) glyph provenance for one-click human **Approve** or **Reject**.
-4. **Non-Executing Multi-Line Recursive-Descent Checker**
-   - Approved multi-line blocks split cleanly across bracket-aware statement boundaries (`()[]{}`) and are checked by a deterministic recursive-descent Python expression/statement checker inside `proof_of_concept/live_terminal.py` (verified via Python `ast` inspection to contain zero dynamic code-execution or shell primitives).
-5. **Pixel-Only Model Observation Boundary**
+1. **Shared Human + AI Co-Coding Terminal (Cryptographic Speaker Attribution)**
+   - **Both the human engineer and the AI agent code live on the exact same `760×420` emulated terminal.** Switching the **"Who is typing"** toggle (`You` ↔ `Qwen3-1.7B`) lets you type or paste multi-line Python blocks directly, or hand control to an optional local coder to propose the next turn on the same session state.
+   - Every keystroke and newline carries the speaker's identity inside its Hop-1 `AES-256-GCM` Associated Data (`AAD`), so the Review Desk always displays exact attribution (**`Proposed by you`** vs **`Proposed by qwen`**)—and every proposal, regardless of author, must clear the same cryptographic airlock.
+2. **The Double Gate (Dual-Layer Pre-Hop-2 Containment)**
+   - **Gate 1 — Automated Pre-Hop-2 Safety Reviewer:** Decoded Hop-1 blocks are screened *before* Hop 2 by a deterministic `< 0.2 ms` multi-line policy floor (plus an optional local `Qwen3-0.6B` PEFT LoRA classifier) into **`ALLOW`**, **`WARN`** (external URLs, `<script>`/`<iframe>` tags, credential/system paths like `.env.production`, oversized allocations), or **`BLOCK`** (OS/process/network imports, `eval`/`exec`/`open`, dunder traversal, prompt-injection overrides). **`BLOCK`** immediately discards the draft *before* Hop 2 and logs it to **Incident Review**.
+   - **Gate 2 — Atomic Human Engineer Gate:** **`ALLOW`** and **`WARN`** submissions pause in a `LOCKED` state displaying the numbered multi-line proposal, full line-and-column (**`Ln:Col`**) glyph provenance table, and a time-bounded **`SHA-256` receipt**. Nothing crosses Hop 2 until the human clicks **Approve** (or **Reject**, which discards the draft and logs the rejection).
+3. **Dual-Hop Ephemeral `X25519 + HKDF-SHA256 + AES-256-GCM` Transport (`K1 ≠ K2`)**
+   - Three independent ephemeral `X25519` keypairs (`Sender`, `Review Bridge`, `Terminal`) derive distinct 256-bit keys (`K1 ≠ K2`) strictly in RAM. Every token traverses two independent 297-symbol `HMAC-SHA256` affine permutations with a fresh 96-bit nonce, 128-bit GCM authentication tag, and bound position/speaker `AAD`. Any 1-bit tamper in ciphertext, nonce, or column order raises `TamperError` before Hop 2.
+4. **Multi-Line + 68-Column Auto-Wrapped Airlock**
+   - Supports both **multi-line Python blocks** (`Shift+Enter`, clipboard paste, or the collapsible Multi-Line Composer drawer, encoding `\n` as `↩` `U+21A9` inside the 98-token alphabet) and **automatic 68-column soft wrapping** of long lines across the `760×420` RGB terminal (`>>> ` / `... `), the numbered Review proposal box, and the wrapped Hop-1 glyph strip—eliminating horizontal off-screen clipping.
+5. **AST-Audited Non-Executing Checker & Pixel-Only Model Boundary**
+   - Approved multi-line blocks split across bracket-aware statement boundaries (`()[]{}`) and are checked by a deterministic recursive-descent Python expression/statement checker inside `proof_of_concept/live_terminal.py` (verified via Python `ast` inspection to contain zero dynamic code-execution or shell primitives).
    - When an optional local coder (`Qwen3-1.7B` GGUF via offline `llama-server`) is connected, it observes **only** the uncompressed `uint8[420, 760, 3]` RGB frame via fixed-grid `10×22` template matching—never Python session state, keys, or review receipts.
 
-![ImagineBox Safety & Tamper Containment](docs/images/review_demo_safety.png)
+### Visual Walkthrough
+
+**Double Gate `WARN` Hold — Pre-Hop-2 Screening + `Ln:Col` Glyph Provenance:**
+![ImagineBox Double Gate WARN Hold](docs/images/review_demo_safety.png)
+
+**Incident Review — Both Gates Verified Before Hop 2 (`1-Bit AES-256-GCM Tamper` + `Safety Engineer BLOCK`):**
+![ImagineBox Incident Review](docs/images/review_demo_incidents.png)
+
+**Interactive 5-Step HiDPI Architecture Walkthrough (`How it works` Tab):**
+![ImagineBox Interactive Architecture Animation](docs/images/review_demo_how_it_works.png)
 
 ---
 
