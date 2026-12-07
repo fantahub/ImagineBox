@@ -3,6 +3,8 @@
 **ImagineBox** is an auditable visual and cryptographic containment airlock for human-supervised AI coding. Instead of letting an untrusted model execute host shell commands or write directly into a live interpreter, every proposed character, multi-line newline (`\n → ↩` `U+21A9`), and macro token passes through **two independent 297-symbol affine permutations** sealed under ephemeral **`X25519 + HKDF-SHA256 + AES-256-GCM`** keys (`K1 ≠ K2`), pauses for **pre-Hop-2 safety screening and atomic human review**, and is evaluated inside an AST-audited **non-executing checker** (`0` `eval`, `0` `exec`, `0` `compile`, `0` `subprocess`).
 
 > **Zero-GPU Quick Inspection:** Both the Python reference server (`dashboard/server.py`) and the standalone zero-install browser preview ([`docs/index.html`](docs/index.html)) run in `< 1 ms` per submission on any CPU with **5 one-click Guided Review Scenarios**.
+>
+> - Start here: [`AGENTS.md`](AGENTS.md) · Where things are: [`MAP.md`](MAP.md) · Standalone demo: [`docs/index.html`](docs/index.html)
 
 ![ImagineBox Multi-Line Review Demo](docs/images/review_demo_multiline.png)
 
@@ -78,7 +80,10 @@ ImagineBox/
 │   ├── index.html                     # Zero-install standalone browser preview (WebCrypto AES-256-GCM)
 │   └── images/                        # Verified UI captures from the live Review Demo
 ├── verify_imaginebox.py               # End-to-end cryptographic, AST, multi-line & pixel-OCR test suite
+├── Open Review Desk.cmd               # Windows one-click launcher for dashboard/server.py
 ├── requirements.txt                   # Minimal CPU dependencies (aiohttp, numpy, Pillow, cryptography)
+├── AGENTS.md                          # Contributor & agent entry point (invariants & commands)
+├── MAP.md                             # Complete directory and file inventory
 └── LICENSE                            # MIT License
 ```
 
